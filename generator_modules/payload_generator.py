@@ -130,10 +130,13 @@ class PayloadGenerator(object):
     def create(self, context:PayloadContext = None):
         self.context = context
         seed = self.make_seed(self.message_name, self.rules)
-        if self.context.force_event_type:
-            seed["eventType"] = self.context.force_event_type
-        if self.context.force_trigger_reason:
-            seed["triggerReason"] =self.context.force_trigger_reason
+        if self.message_name == "TransactionEventRequest":
+            if self.context.force_event_type:
+                seed["eventType"] = self.context.force_event_type
+                self.context.set_force_event_type(None)
+            if self.context.force_trigger_reason:
+                seed["triggerReason"] =self.context.force_trigger_reason
+                self.context.set_force_trigger_reason(None)
 
         result = self.clean_json(seed)
         if self.determine_rule and not self.determine_hit:

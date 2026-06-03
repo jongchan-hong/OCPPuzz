@@ -17,6 +17,7 @@ func main() {
 
 	go func() {
 		s := <-c
+		println("received signal:", s.String())
 		os.Exit(0)
 	}()
 

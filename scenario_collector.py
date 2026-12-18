@@ -1,7 +1,6 @@
-import os
 import traceback
 
-from dotenv import load_dotenv
+from util.collector_config import required_setting
 
 from parser_modules.json.json_schema import get_json_schemas, get_json_schema_text
 from constants.fail_cause import get_fail_cause
@@ -24,17 +23,13 @@ from dto.gpt_retry_dto import GPTRetryDTO
 import json
 from llm_modules.gpt import GPTModule
 from storage.loader.model_loader import ModelLoader
-from parser_modules.s3_upload_config_dto import S3UploadConfigDTO
 from storage.s3 import get_s3_config
 
 COLLECT_CNT = 1
 RETRY_MAX_CNT = 10
 
 
-API_KEY = input("Write your GPT API Key >> ")
-if not API_KEY:
-    print("API Key is missing")
-    exit()
+API_KEY = required_setting("OPENAI_API_KEY", secret=True)
 
 
 s3_config = get_s3_config()

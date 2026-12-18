@@ -2,7 +2,7 @@ from typing import List
 
 import pdfplumber
 import yaml
-import fitz
+import pymupdf
 import os
 import io
 
@@ -140,7 +140,7 @@ class Parser:
     def extract_images_from_pdf(self, pdf_path, start_index, end_index, output_dir = "extract_images"):
         file_path_list = []
         os.makedirs(output_dir, exist_ok=True)
-        doc = fitz.open(pdf_path)
+        doc = pymupdf.open(pdf_path)
 
         for page_index in range(start_index, end_index + 1):
             page = doc.load_page(page_index)
@@ -151,7 +151,7 @@ class Parser:
         return file_path_list
 
     def get_pdf_pages_as_base64_images(self, pdf_path, start_index, end_index):
-        doc = fitz.open(pdf_path)
+        doc = pymupdf.open(pdf_path)
         base64_images = []
 
         for page_index in range(start_index, end_index + 1):
@@ -179,7 +179,7 @@ class Parser:
             region_name=s3_config.region,
         )
 
-        doc = fitz.open(pdf_path)
+        doc = pymupdf.open(pdf_path)
         uploaded_urls = []
 
         for page_index in range(start_index, end_index + 1):

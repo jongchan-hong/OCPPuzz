@@ -1,12 +1,12 @@
-import os
 import json
-from pydantic import BaseModel, validator
-from typing import List, Union, Optional, Dict
+from typing import Dict, List
+
+from dataset.paths import DESCRIPTIVE_RULES
 from dto.constraint_collect_dto import Rule
 
+
 class DescriptiveRuleResult:
-    BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    FILE_PATH = os.path.join(BASE_DIR, "descripitive_rule_result.json")
+    FILE_PATH = DESCRIPTIVE_RULES
 
     def __init__(self):
         self.descriptive_rules: Dict[str, List[Rule]] = self.load()

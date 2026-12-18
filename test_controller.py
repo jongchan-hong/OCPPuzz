@@ -6,10 +6,10 @@ from parser_modules.json.json_schema import get_json_schemas, JsonSchema
 import asyncio
 from test_controller_modules.test_controller_manager import TestControllerManager
 from storage.loader.model_loader import ModelLoader
-loader = ModelLoader("storage.entity")
-loader.load_models()
+
 
 async def main():
+    ModelLoader("storage.entity").load_models()
     print("[Test Controller] Main init")
     print("[Test Controller] Parse Start")
     config = version201

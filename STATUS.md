@@ -2,7 +2,7 @@
 
 ## Artifact Name
 
-OCPPuzz: Spec-Driven Fuzzing of CSMS with LLM
+[OCPPuzz: Specification-Driven Fuzzing of Charging Station Management Systems with Large Language Model](https://doi.org/10.1145/3797091)
 
 ---
 
@@ -101,9 +101,9 @@ In particular, the artifact reproduces the evaluation results corresponding to:
 ### Recommended Environment
 
 - Ubuntu 22.04 LTS or newer
-- Docker and Docker Compose
-- Python 3.13+
-- ODBC Driver 17 for SQL Server
+- Docker with Compose v2 and Git LFS
+- Python 3.13
+- ODBC Driver 17 for SQL Server when using OCPP.Core
 
 ### Recommended Hardware
 
@@ -112,7 +112,7 @@ In particular, the artifact reproduces the evaluation results corresponding to:
 
 ### External Requirements
 
-Some collector modules require access to LLM APIs.
+The [dataset preview](README.md#example-output) and local workflow use bundled data. The rule and scenario collectors also require an AWS S3 bucket. See [collector settings](INSTALL.md#collector-settings).
 
 The following scripts require an OpenAI API key:
 - `message_direction_collector.py`
@@ -141,4 +141,4 @@ The artifact repository includes:
 
 ## License
 
-The artifact is distributed under the license included in the repository LICENSE file.
+OCPPuzz uses the [MIT License](LICENSE). See the [upstream licenses](README.md#3-select-the-matching-controller) for the bundled implementations.

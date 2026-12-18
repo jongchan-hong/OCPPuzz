@@ -1,4 +1,4 @@
-from dotenv import load_dotenv
+from util.collector_config import required_setting
 from constants.fail_cause import FailCause, get_fail_cause
 from dto.gpt_retry_dto import GPTRetryDTO
 from dto.message_direction_dto import MessageDirectionDTO
@@ -26,13 +26,9 @@ from storage.loader.model_loader import ModelLoader
 loader = ModelLoader("storage.entity")
 loader.load_models()
 
-API_KEY = input("Write your GPT API Key >> ")
-if not API_KEY:
-    print("API Key is missing")
-    exit()
+API_KEY = required_setting("OPENAI_API_KEY", secret=True)
 version:Config = version201
 parser = Parser(version)
-load_dotenv()
 RETRY_MAX_CNT = 20
 Base.metadata.create_all(engine)
 

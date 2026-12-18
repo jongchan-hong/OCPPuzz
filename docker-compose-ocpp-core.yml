@@ -1,8 +1,7 @@
-version: '3.8'
 services:
   ocpp-core:
     build:
-      context: ./OCPP.Core
+      context: ./open-source/OCPP.Core
       dockerfile: Dockerfile
     container_name: ocpp-core
     ports:
@@ -14,7 +13,7 @@ services:
       - sqlserver
   ocpp-core-management:
     build:
-      context: ./OCPP.Core
+      context: ./open-source/OCPP.Core
       dockerfile: Management.Dockerfile
     container_name: ocpp-core-management
     ports:
@@ -23,7 +22,7 @@ services:
       - sqlserver
   sqlserver:
     build:
-      context: ./OCPP.Core
+      context: ./open-source/OCPP.Core
       dockerfile: MSSQL.Dockerfile
     container_name: sqlserver
     ports:

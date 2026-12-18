@@ -1,8 +1,7 @@
-version: '3.8'
 services:
   ocpp-go:
     build:
-      context: ./ocpp-go
+      context: ./open-source/ocpp-go
       dockerfile: example/2.0.1/csms/Dockerfile
     image: ocpp-go
     container_name: ocpp-go

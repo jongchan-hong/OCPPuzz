@@ -1,5 +1,3 @@
-from pygments.lexers import q
-
 from rule_collector_modules.constraint_define import ConstraintDefine, ConstraintEnum
 from dto.constraint_collect_dto import Rule, Condition, Constraint
 

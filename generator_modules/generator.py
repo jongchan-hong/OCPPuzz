@@ -9,7 +9,7 @@ from parser_modules.parser import Parser
 from rule_collector_modules.rule_set import RuleSet
 from constants.version_config import Config
 from rule_collector_modules.constraint_define import ConstraintDefine, ConstraintEnum
-from dataset.scripts.descripitive_rule_result import DescriptiveRuleResult
+from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from storage.entity.generate_entity import GenerateEntity
 from storage.entity.generate_message_entity import GenerateMessageEntity
 from storage.entity.generate_message_fail_entity import GenerateMessageFailEntity

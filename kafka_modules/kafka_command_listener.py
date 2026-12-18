@@ -1,4 +1,3 @@
-from kafka import KafkaConsumer
 import asyncio
 from kafka_modules.kafka_command_message import KafkaCommandMessage
 from confluent_kafka import Consumer, KafkaError

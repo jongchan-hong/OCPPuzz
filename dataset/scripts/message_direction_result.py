@@ -1,7 +1,9 @@
-import os
 import json
-from pydantic import BaseModel, validator
 from typing import List, Union, Optional
+
+from pydantic import BaseModel, field_validator
+
+from dataset.paths import MESSAGE_DIRECTIONS
 
 
 class MessageDirection(BaseModel):
@@ -9,15 +11,15 @@ class MessageDirection(BaseModel):
     caller: Union[str, List[str]]
     callee: Union[str, List[str]]
 
-    @validator("caller", "callee", pre=True)
+    @field_validator("caller", "callee", mode="before")
+    @classmethod
     def convert_to_list(cls, value):
         if isinstance(value, str):
             return [value] if value else []
         return value
 
 class MessageDirectionResult:
-    BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    FILE_PATH = os.path.join(BASE_DIR, "message_direction_result.json")
+    FILE_PATH = MESSAGE_DIRECTIONS
     pass_list = [
         "Get15118EVCertificateRequest",
         "NotifyEVChargingNeedsRequest",

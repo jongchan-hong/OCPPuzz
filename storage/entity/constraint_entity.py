@@ -3,7 +3,7 @@ from storage.entity.attribute_entity import AttributeEntity
 from storage.entity.base_entity import BaseEntity, session
 from sqlalchemy import Column, Integer, ForeignKey
 from sqlalchemy.orm import relationship
-from storage.entity.constraint_value_entry import ConstraintValueEntity
+from storage.entity.constraint_value_entity import ConstraintValueEntity
 from storage.entity.operator_entity import OperatorEntity
 
 class ConstraintEntity(BaseEntity):

@@ -228,7 +228,7 @@ class FixDataDTO(BaseModel):
     value: Optional[Any] = None
 
 class JsonSchema(BaseModel):
-    schema: str = Field(..., alias="$schema")
+    schema_uri: str = Field(..., alias="$schema")
     id: str = Field(..., alias="$id")
     comment: Optional[str] = None
     definitions: Dict[str, DefinitionType]

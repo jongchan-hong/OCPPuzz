@@ -2,3 +2,8 @@
 .idea/
 volume
 coverage_graphs
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/results/

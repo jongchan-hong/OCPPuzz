@@ -3,7 +3,7 @@ from rule_collector_modules.constraint_define import ConstraintDefine, Constrain
 from dto.scenario_action_dto import ScenarioActionDTO
 from generator_modules.payload_context import PayloadContext
 from scenario_collector_modules.scenario_act_type import ScenarioActType
-from dataset.scripts.descripitive_rule_result import DescriptiveRuleResult
+from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from dataset.scripts.message_direction_result import MessageDirectionResult
 from dataset.scripts.scenario_result import ScenarioResult
 from dto.scenario_collect_dto import ScenarioCollectDTO
@@ -27,7 +27,6 @@ from test_controller_modules.test_project_controller.citrine_event_controller im
 from storage.entity.base_entity import Base
 from sqlalchemy.orm import sessionmaker
 
-Base.metadata.create_all(engine)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 class TestControllerManager:
@@ -35,6 +34,7 @@ class TestControllerManager:
 
     def __init__(self, config, parser, json_schemas, loop):
         print("[TestControllerManager] init")
+        Base.metadata.create_all(engine)
         self.config = config
         self.parser = parser
         self.json_schemas = json_schemas

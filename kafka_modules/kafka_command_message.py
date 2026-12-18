@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
 import json
-from typing_extensions import Optional
+from typing import Optional
 from enum import Enum
 
 

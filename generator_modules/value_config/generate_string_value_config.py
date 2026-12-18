@@ -4,7 +4,7 @@ from constants.charset import Charset
 from constants.date_time_format import DateTimeFormat
 from constants.format import Format
 from generator_modules.constraint.format_constraint import FormatConstraint
-from generator_modules.constraint.legnth_constraint import MinLengthConstraint, MaxLengthConstraint
+from generator_modules.constraint.length_constraint import MinLengthConstraint, MaxLengthConstraint
 import random
 
 from generator_modules.constraint.population_constraint import PopulationConstraint

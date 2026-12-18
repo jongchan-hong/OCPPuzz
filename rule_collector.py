@@ -1,6 +1,4 @@
-import os
-
-from dotenv import load_dotenv
+from util.collector_config import required_setting
 
 from parser_modules.parser import Parser
 from parser_modules.json.json_schema import get_json_schemas, get_description_and_properties_from_schemas
@@ -22,7 +20,6 @@ import logging
 from llm_modules.gpt import GPTModule
 import queue
 import time
-from parser_modules.s3_upload_config_dto import S3UploadConfigDTO
 import re
 from storage.loader.model_loader import ModelLoader
 from storage.s3 import get_s3_config
@@ -35,18 +32,10 @@ COLLECT_CNT = 1
 loader = ModelLoader("storage.entity")
 loader.load_models()
 
-load_dotenv()
-API_KEY = input("Write your GPT API Key >> ")
-if not API_KEY:
-    print("API Key is missing")
-    exit()
+API_KEY = required_setting("OPENAI_API_KEY", secret=True)
 RETRY_MAX_CNT = 10
 
 s3_config = get_s3_config()
-
-if not API_KEY:
-    print("Need API_KEY .env")
-    exit()
 
 def register(
         rule_collect_entity:RuleCollectEntity,

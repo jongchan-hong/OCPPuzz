@@ -1,6 +1,9 @@
 import asyncio
-from kafka_modules.kafka_command_message import KafkaCommandMessage
+
 from confluent_kafka import Consumer, KafkaError
+
+from kafka_modules.command_message import KafkaCommandMessage
+
 
 class KafkaCommandListener:
     def __init__(self, topic, controller_manager):

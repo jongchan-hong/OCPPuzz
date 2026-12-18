@@ -10,9 +10,9 @@ from parser_modules.appendices.appendices_pages import AppendicesPages
 from parser_modules.appendices.security_events_parser import SecurityEventsParser
 from parser_modules.appendices.standardized_units_of_measure_parser import StandardizedUnitsOfMeasureParser
 from parser_modules.appendices.standardized_variables_parser import StandardizedVariablesParser
-from parser_modules.appendices.summary_list_of_standardized_components_parser import SummaryListOfStandardizedComponentsParser
+from parser_modules.appendices.standardized_components_parser import StandardizedComponentsParser
 from parser_modules.pages import Pages
-from parser_modules.s3_upload_config_dto import S3UploadConfigDTO
+from dto.s3_upload_config_dto import S3UploadConfigDTO
 from parser_modules.specification.data_type import get_data_types_from_pages
 from parser_modules.specification.enum_type import get_enumerations_from_pages
 from parser_modules.specification.message import get_message_from_pages
@@ -50,8 +50,10 @@ class Parser:
 
         self.referenced_components_and_variables_parser = ReferencedComponentsAndVariablesParser(self.pages.get_variables_pages(), self.yaml_config)
         print(f"referenced_components_and_variables_parser len: {len(self.referenced_components_and_variables_parser.variable_list)}")
-        self.summary_list_of_standardized_components_parser = SummaryListOfStandardizedComponentsParser(self.appendices_pages.get_summary_list_of_standardized_components_pages())
-        print(f"standardized components len: {len(self.summary_list_of_standardized_components_parser.list)}")
+        self.standardized_components_parser = StandardizedComponentsParser(
+            self.appendices_pages.get_summary_list_of_standardized_components_pages()
+        )
+        print(f"standardized components len: {len(self.standardized_components_parser.list)}")
         self.standardized_variables_parser = StandardizedVariablesParser(self.appendices_pages.get_standardized_variables_pages())
         print(f"standardized variables len: {len(self.standardized_variables_parser.list)}")
         self.security_events_parser = SecurityEventsParser(self.appendices_pages.get_security_events_pages())

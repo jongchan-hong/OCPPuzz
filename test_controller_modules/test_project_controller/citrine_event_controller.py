@@ -17,7 +17,7 @@ import time
 import requests
 
 from storage.entity.variable_entity import VariableEntity
-from generator_modules.format.RFC3339 import RFC3339
+from generator_modules.format.rfc_3339 import RFC3339
 from test_controller_modules.test_project_controller.project_event_controller import ProjectEventController
 from storage.db_engine import engine
 from storage.entity.base_entity import get_session

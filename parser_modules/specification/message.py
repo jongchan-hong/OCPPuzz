@@ -1,12 +1,12 @@
 
-from parser_modules.parser_util import is_class_point
+from parser_modules.specification.table_markers import is_class_point
 from constants.ocpp_version import OcppVersion
 from constants.parse_mode import ParseMode
-from parser_modules.specification.object import Object
+from parser_modules.specification.base_object import SpecificationObject
 from parser_modules.specification.pattern import level_2_pattern
 
 
-class Message(Object):
+class Message(SpecificationObject):
     def __init__(self, name, description, field_tables):
         super().__init__(name, description, field_tables)
 

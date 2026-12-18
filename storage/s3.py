@@ -1,4 +1,4 @@
-from parser_modules.s3_upload_config_dto import S3UploadConfigDTO
+from dto.s3_upload_config_dto import S3UploadConfigDTO
 from util.collector_config import required_setting
 
 

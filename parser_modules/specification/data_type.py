@@ -1,10 +1,10 @@
 
-from parser_modules.parser_util import is_class_point, is_field_point
+from parser_modules.specification.table_markers import is_class_point, is_field_point
 from constants.parse_mode import ParseMode
-from parser_modules.specification.object import Object
+from parser_modules.specification.base_object import SpecificationObject
 
 
-class DataType(Object):
+class DataType(SpecificationObject):
     def __init__(self, name, description, field_tables):
         super().__init__(name, description, field_tables)
 

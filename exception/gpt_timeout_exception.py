@@ -1,7 +1,7 @@
-from exception.gpt_exception_interface import GPTExceptionInterface
+from exception.gpt_exception import GPTException
 
 
-class GPTTimeOutException(GPTExceptionInterface, Exception):
+class GPTTimeoutException(GPTException):
     def __init__(self, timeout: int):
         super().__init__(f"Timeout occurred after {timeout} seconds")
         self.timeout = timeout

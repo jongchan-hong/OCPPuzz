@@ -1,7 +1,7 @@
 from typing import Dict
 from parser_modules.parser import Parser
 from constants.version_config import version201
-from kafka_modules.kafka_command_listener import KafkaCommandListener
+from kafka_modules.command_listener import KafkaCommandListener
 from parser_modules.json.json_schema import get_json_schemas, JsonSchema
 import asyncio
 from test_controller_modules.test_controller_manager import TestControllerManager

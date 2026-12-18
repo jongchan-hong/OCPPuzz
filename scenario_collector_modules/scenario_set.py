@@ -1,5 +1,5 @@
 from parser_modules.json.json_schema import JsonSchema
-from scenario_collector_modules.scenario_act_type import ScenarioActType
+from scenario_collector_modules.scenario_action_type import ScenarioActionType
 from dataset.scripts.message_direction_result import MessageDirectionResult, MessageDirection
 from parser_modules.parser import Parser
 from dto.scenario_collect_dto import ScenarioCollectDTO, ScenarioDTO, \
@@ -157,7 +157,7 @@ class ScenarioSet(set):
         variables.extend(valid_variables)
     def is_only_csms_to_cs(self, item: ScenarioCollectDTO):
         for scenario in item.scenario_list:
-            if ScenarioActType.get_act_type(scenario) == ScenarioActType.CS_TO_CSMS_REQUEST:
+            if ScenarioActionType.get_action_type(scenario) == ScenarioActionType.CS_TO_CSMS_REQUEST:
                 return False
         return True
 

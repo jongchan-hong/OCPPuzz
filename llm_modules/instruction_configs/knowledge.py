@@ -1,8 +1,8 @@
 from typing import Optional
 from dto.gpt_retry_dto import GPTRetryDTO
 from dto.instruction_message_dto import InstructionMessageDTO
-from llm_modules.instruction_configs.instruction_config import InstructionConfig
-from exception.gpt_exception_interface import GPTExceptionInterface
+from llm_modules.instruction_configs.base import InstructionConfig
+from exception.gpt_exception import GPTException
 import textwrap
 
 class KnowledgeInstructionConfig(InstructionConfig):
@@ -59,7 +59,7 @@ class KnowledgeInstructionConfig(InstructionConfig):
 
         if self.retry_dto:
             retry_content = f"# This question is a retry, and the response you previously provided is as follows: {self.retry_dto.error_content}"
-            if isinstance(self.retry_dto.exception, GPTExceptionInterface):
+            if isinstance(self.retry_dto.exception, GPTException):
                 retry_content += "\n " + self.retry_dto.exception.get_instruction_message_for_gpt()
             else:
                 retry_content += "\n " + f"# Internal Error Occurred: {str(self.retry_dto.exception)}"

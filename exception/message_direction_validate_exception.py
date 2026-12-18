@@ -1,6 +1,7 @@
-from llm_modules.instruction_configs.message_direction_instruction_config import GPTExceptionInterface
+from exception.gpt_exception import GPTException
 
-class MessageDirectionValidateException(GPTExceptionInterface, Exception):
+
+class MessageDirectionValidateException(GPTException):
     def __init__(self, content: str):
         super().__init__(f"content")
         self.content = content

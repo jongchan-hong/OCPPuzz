@@ -1,5 +1,6 @@
-from llm_modules.instruction_configs.message_direction_instruction_config import GPTExceptionInterface
+from exception.gpt_exception import GPTException
 
-class GPTImpossibleException(GPTExceptionInterface, Exception):
+
+class GPTImpossibleException(GPTException):
     def get_instruction_message_for_gpt(self) -> str:
         return "# try again"

@@ -7,7 +7,7 @@ import docker
 import time
 
 
-class OCPPGoController(ProjectEventController):
+class OCPPGoEventController(ProjectEventController):
     CS_NAME = "CHARGER"
     socket_port = 8887
     socket_uri = f"ws://localhost:{socket_port}/"

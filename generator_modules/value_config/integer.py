@@ -4,7 +4,7 @@ import sys
 from generator_modules.constraint.size_constraint import MinSizeConstraint, MaxSizeConstraint
 
 
-class GenerateIntegerValueConfig:
+class IntegerValueConfig:
     def __init__(self):
         self.max_decimal_places: int
         self.required: bool = False

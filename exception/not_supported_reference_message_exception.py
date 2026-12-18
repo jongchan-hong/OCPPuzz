@@ -1,6 +1,7 @@
-from llm_modules.instruction_configs.message_direction_instruction_config import GPTExceptionInterface
+from exception.gpt_exception import GPTException
 
-class NotSupportedReferenceMessageException(GPTExceptionInterface, Exception):
+
+class NotSupportedReferenceMessageException(GPTException):
     def __init__(self, message: str):
         super().__init__(f"NotSupportedReferenceMessageException")
         self.message = message

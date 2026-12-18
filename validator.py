@@ -6,7 +6,7 @@ import json
 from constants.category_map import CONSTRAINT_CATEGORY_MAP
 from constants.error_code import ErrorCode
 from dataset.scripts.message_direction_result import MessageDirectionResult
-from rule_collector_modules.constraint_define import ConstraintDefine
+from rule_collector_modules.constraint_definitions import ConstraintDefinitions
 from validator_modules.report import write_reports
 from validator_modules.statistics import AnalysisResult, ProjectStats
 
@@ -80,7 +80,7 @@ class MessageContext:
             entity = value.generate_rule_entity
             rule = entity.to_dto()
             constraint = entity.generate_constraint.to_dto()
-            kind = ConstraintDefine.getConstraintEnum(constraint) if constraint else None
+            kind = ConstraintDefinitions.get_constraint_enum(constraint) if constraint else None
             category = CONSTRAINT_CATEGORY_MAP.get(kind)
             if category not in CATEGORY_EXPECT_MAP:
                 raise ValueError(f"Unknown constraint: {constraint}")

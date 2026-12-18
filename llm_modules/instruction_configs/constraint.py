@@ -9,10 +9,10 @@ from storage.entity.base_entity import session
 from storage.entity.rule_collect_entity import RuleCollectEntity
 from storage.entity.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
 from storage.entity.operator_entity import OperatorEntity
-from llm_modules.instruction_configs.instruction_config import InstructionConfig
-from exception.gpt_exception_interface import GPTExceptionInterface
+from llm_modules.instruction_configs.base import InstructionConfig
+from exception.gpt_exception import GPTException
 import json
-from parser_modules.s3_upload_config_dto import S3UploadConfigDTO
+from dto.s3_upload_config_dto import S3UploadConfigDTO
 
 
 class ConstraintInstructionConfig(InstructionConfig):
@@ -257,7 +257,7 @@ class ConstraintInstructionConfig(InstructionConfig):
 
         if self.gpt_retry_dto:
             retry_content = f"# This question is a retry, and the response you previously provided is as follows: {self.gpt_retry_dto.error_content}"
-            if isinstance(self.gpt_retry_dto.exception, GPTExceptionInterface):
+            if isinstance(self.gpt_retry_dto.exception, GPTException):
                 retry_content += "\n "+ self.gpt_retry_dto.exception.get_instruction_message_for_gpt()
             else:
                 retry_content += "\n " + f"# Internal Error Occurred: {str(self.gpt_retry_dto.exception)}"

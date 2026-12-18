@@ -10,10 +10,10 @@ from dto.scenario_page_dto import ScenarioPageDTO
 from storage.entity.base_entity import session
 from storage.entity.gpt_scenario_collect_log_entity import GPTScenarioCollectLogEntity
 from storage.entity.scenario_collect_entity import ScenarioCollectEntity
-from llm_modules.instruction_configs.instruction_config import InstructionConfig
-from exception.gpt_exception_interface import GPTExceptionInterface
+from llm_modules.instruction_configs.base import InstructionConfig
+from exception.gpt_exception import GPTException
 import textwrap
-from parser_modules.s3_upload_config_dto import S3UploadConfigDTO
+from dto.s3_upload_config_dto import S3UploadConfigDTO
 import json
 
 class ScenarioInstructionConfig(InstructionConfig):
@@ -593,7 +593,7 @@ class ScenarioInstructionConfig(InstructionConfig):
 
         if self.gpt_retry_dto:
             retry_content = f"# This question is a retry, and the response you previously provided is as follows: {self.gpt_retry_dto.error_content}"
-            if isinstance(self.gpt_retry_dto.exception, GPTExceptionInterface):
+            if isinstance(self.gpt_retry_dto.exception, GPTException):
                 retry_content += "\n "+ self.gpt_retry_dto.exception.get_instruction_message_for_gpt()
             else:
                 retry_content += "\n " + f"# Internal Error Occurred: {str(self.gpt_retry_dto.exception)}"

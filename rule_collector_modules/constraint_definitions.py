@@ -78,10 +78,10 @@ class ConstraintEnum(Enum):
 
 
 
-class ConstraintDefine(object):
+class ConstraintDefinitions:
 
     @staticmethod
-    def getConstraintEnum(constraint:Constraint):
+    def get_constraint_enum(constraint: Constraint):
         if constraint.attribute == "messageType":
             return ConstraintEnum.UNTESTABLE_CONSTRAINT
         if constraint.attribute == "action":

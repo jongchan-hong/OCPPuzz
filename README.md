@@ -75,7 +75,7 @@ In [`get_project_event_controller_list()`](test_controller_modules/test_controll
 | [CitrineOS](open-source/citrineos-core/) | `CitrineEventController` | [Apache-2.0](open-source/citrineos-core/LICENSE) |
 | [MaEVe](open-source/maeve-csms/) | `MaeveCsmsEventController` | [Apache-2.0](open-source/maeve-csms/LICENSE) |
 | [OCPP.Core](open-source/OCPP.Core/) | `OCPPCoreEventController` | [GPL-3.0](open-source/OCPP.Core/LICENSE) |
-| [ocpp-go](open-source/ocpp-go/) | `OCPPGoController` | [MIT](open-source/ocpp-go/LICENSE) |
+| [ocpp-go](open-source/ocpp-go/) | `OCPPGoEventController` | [MIT](open-source/ocpp-go/LICENSE) |
 
 ### 4. Run the controller and review results
 
@@ -105,11 +105,12 @@ The validator prints mismatch tables and writes Excel reports under `results/<ti
 | [`open-source/`](open-source/) | Four bundled CSMS implementations, each with its own license |
 | [`documents/`](documents/), [`version_conf/`](version_conf/), [`parser_modules/`](parser_modules/) | OCPP specifications, schemas, version settings and parsers |
 | [`dataset/`](dataset/), [`extract_scripts/`](extract_scripts/) | Collected JSON, MySQL seed data, readers and exporters |
-| [`llm_modules/`](llm_modules/), [`rule_collector_modules/`](rule_collector_modules/), [`scenario_collector_modules/`](scenario_collector_modules/) | Model clients, prompts and collection logic |
+| [`llm_modules/clients/`](llm_modules/clients/), [`llm_modules/instruction_configs/`](llm_modules/instruction_configs/) | GPT and Ollama clients and prompt configurations |
+| [`rule_collector_modules/`](rule_collector_modules/), [`scenario_collector_modules/`](scenario_collector_modules/) | Rule and scenario collection |
 | [`generator_modules/`](generator_modules/), [`test_controller_modules/`](test_controller_modules/) | Message generation and local controllers |
 | [`command/`](command/), [`kafka_modules/`](kafka_modules/) | Kafka commands and listener |
 | [`storage/`](storage/), [`dto/`](dto/), [`constants/`](constants/) | Database models, data transfer objects and shared constants |
-| [`paper_scripts/`](paper_scripts/), [`validator.py`](validator.py) | Analysis scripts and validation reports |
+| [`paper_scripts/`](paper_scripts/), [`validator_modules/`](validator_modules/), [`validator.py`](validator.py) | Analysis scripts, validation statistics and Excel reports |
 
 ## Data structure
 

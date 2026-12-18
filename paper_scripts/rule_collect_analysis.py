@@ -3,7 +3,7 @@ from parser_modules.json.json_schema import get_json_schemas
 from rule_collector_modules.rule_set import RuleSet
 from constants.version_config import version201, Config
 from parser_modules.parser import Parser
-from rule_collector_modules.constraint_define import ConstraintDefine
+from rule_collector_modules.constraint_definitions import ConstraintDefinitions
 from dataset.scripts.message_direction_result import MessageDirectionResult
 from storage.entity.base_entity import Base, session
 from storage.entity.rule_collect_detail_entity import RuleCollectDetailEntity
@@ -83,7 +83,7 @@ def get_unique_rule_cnt(object_name):
             if rule_entity.is_active == False and rule_entity.is_valid == False:
                 # print(f"id: {rule_entity.id} / {object_name} / {key} / valid: {rule_entity.is_valid}")
                 # print(rule_entity.to_dto())
-                constraint_enum = ConstraintDefine.getConstraintEnum(rule_entity.to_dto().constraint)
+                constraint_enum = ConstraintDefinitions.get_constraint_enum(rule_entity.to_dto().constraint)
                 if constraint_enum is None:
                     continue
                 not_field_rule_set_dict[key].add(constraint_enum)
@@ -94,9 +94,9 @@ def get_unique_rule_cnt(object_name):
 
     for key, field_rule_set in field_rule_set_dict.items():
         for field_rule in field_rule_set:
-            result = CONSTRAINT_CATEGORY_MAP.get(ConstraintDefine.getConstraintEnum(field_rule.constraint))
+            result = CONSTRAINT_CATEGORY_MAP.get(ConstraintDefinitions.get_constraint_enum(field_rule.constraint))
             if result is None:
-                print(ConstraintDefine.getConstraintEnum(field_rule.constraint))
+                print(ConstraintDefinitions.get_constraint_enum(field_rule.constraint))
                 exit()
             if unique_rule_cnt_dict[result] is None:
                 print(field_rule.constraint)
@@ -132,7 +132,7 @@ def count_all_rules_recursively(item: dict):
     for key, value in item.items():
         if key == "rules":
             for rule in value:
-                result = CONSTRAINT_CATEGORY_MAP.get(ConstraintDefine.getConstraintEnum(rule.constraint))
+                result = CONSTRAINT_CATEGORY_MAP.get(ConstraintDefinitions.get_constraint_enum(rule.constraint))
                 match result:
                     case "DataType":
                         data_type_rule_cnt += 1
@@ -229,7 +229,7 @@ for message in parser.messages:
             else:
                 primitive_rule_set = get_primitive_data_type_rule_set(field.type)
                 for primitive_type in primitive_rule_set:
-                    valid_key = CONSTRAINT_CATEGORY_MAP.get(ConstraintDefine.getConstraintEnum(primitive_type.constraint))
+                    valid_key = CONSTRAINT_CATEGORY_MAP.get(ConstraintDefinitions.get_constraint_enum(primitive_type.constraint))
                     result[message.name]["valid"][valid_key] += 1
 
                 result[message.name]["affect_primitive_collect_rule_cnt"] += count_primitive_data_type_cnt(field.type)
@@ -252,7 +252,7 @@ for message in parser.messages:
                         else:
                             primitive_rule_set = get_primitive_data_type_rule_set(field.type)
                             for primitive_type in primitive_rule_set:
-                                valid_key = CONSTRAINT_CATEGORY_MAP.get(ConstraintDefine.getConstraintEnum(primitive_type.constraint))
+                                valid_key = CONSTRAINT_CATEGORY_MAP.get(ConstraintDefinitions.get_constraint_enum(primitive_type.constraint))
                                 result[message.name]["valid"][valid_key] += 1
                             result[message.name]["affect_primitive_collect_rule_cnt"] += count_primitive_data_type_cnt(
                                 field.type)

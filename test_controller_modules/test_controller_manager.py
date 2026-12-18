@@ -1,8 +1,8 @@
-from rule_collector_modules.condition_define import ConditionDefine, ConditionEnum
-from rule_collector_modules.constraint_define import ConstraintDefine, ConstraintEnum
+from rule_collector_modules.condition_definitions import ConditionDefinitions, ConditionEnum
+from rule_collector_modules.constraint_definitions import ConstraintDefinitions, ConstraintEnum
 from dto.scenario_action_dto import ScenarioActionDTO
 from generator_modules.payload_context import PayloadContext
-from scenario_collector_modules.scenario_act_type import ScenarioActType
+from scenario_collector_modules.scenario_action_type import ScenarioActionType
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from dataset.scripts.message_direction_result import MessageDirectionResult
 from dataset.scripts.scenario_result import ScenarioResult
@@ -13,7 +13,7 @@ from storage.entity.scenario_test_detail_set_entity import ScenarioTestDetailSet
 from storage.entity.scenario_test_entity import ScenarioTestEntity
 from storage.entity.test_entity import TestEntity
 from storage.entity.test_execution_entity import TestExecutionEntity
-from kafka_modules.kafka_command_message import KafkaCommandMessage, KafkaCommandEnum
+from kafka_modules.command_message import KafkaCommandMessage, KafkaCommandEnum
 
 import traceback
 from generator_modules.fix_value_container import FixValueContainer
@@ -22,7 +22,7 @@ import random
 from storage.db_engine import engine
 from test_controller_modules.test_project_controller.maeve_csms_event_controller import MaeveCsmsEventController
 from test_controller_modules.test_project_controller.ocpp_core_event_controller import OCPPCoreEventController
-from test_controller_modules.test_project_controller.ocpp_go_event_controller import OCPPGoController
+from test_controller_modules.test_project_controller.ocpp_go_event_controller import OCPPGoEventController
 from test_controller_modules.test_project_controller.citrine_event_controller import CitrineEventController
 from storage.entity.base_entity import Base
 from sqlalchemy.orm import sessionmaker
@@ -51,7 +51,7 @@ class TestControllerManager:
             # CitrineEventController(test_controller_manager=self),
             # OCPPCoreEventController(test_controller_manager=self),
             # MaeveCsmsEventController(test_controller_manager=self),
-            # OCPPGoController(test_controller_manager=self)
+            # OCPPGoEventController(test_controller_manager=self)
         ]
         result = []
         for project_event_controller in project_list:
@@ -136,7 +136,7 @@ class TestControllerManager:
         result = []
 
         generator_indices = [i for i, a in enumerate(action_list) if
-                             a.scenario_act_type == ScenarioActType.CS_TO_CSMS_REQUEST]
+                             a.scenario_action_type == ScenarioActionType.CS_TO_CSMS_REQUEST]
 
 
         for step_idx, gen_idx in enumerate(generator_indices):
@@ -173,8 +173,8 @@ class TestControllerManager:
                         context.refresh()
                         action = action_list[i]
                         try:
-                            match action.scenario_act_type:
-                                case ScenarioActType.CS_TO_CSMS_REQUEST:
+                            match action.scenario_action_type:
+                                case ScenarioActionType.CS_TO_CSMS_REQUEST:
                                     await self.set_fix_value(action, context, seqNo)
                                     seqNo += 1
                                     generate_message_entity = None
@@ -185,7 +185,7 @@ class TestControllerManager:
                                             if determine_rule:
                                                 if determine_rule.conditions:
                                                     for condition in determine_rule.conditions:
-                                                        match ConditionDefine.getConditionEnum(condition):
+                                                        match ConditionDefinitions.get_condition_enum(condition):
                                                             case ConditionEnum.VALUE_EQUAL:
                                                                 pass
                                                             case ConditionEnum.IS_FIRST_TRANSACTION_EVENT_AFTER_EV_CONNECTION_EQUAL_FALSE:
@@ -195,7 +195,7 @@ class TestControllerManager:
                                                                     act_prepare_once = True
                                                             case _:
                                                                 pass
-                                                match ConstraintDefine.getConstraintEnum(determine_rule.constraint):
+                                                match ConstraintDefinitions.get_constraint_enum(determine_rule.constraint):
                                                     case ConstraintEnum.ONCE_PER_TRANSACTION_EQUAL_TRUE:
                                                         if action.generator.message_name == "TransactionEventRequest" and not act_prepare_once:
                                                             if determine_rule_entity.field_name == "reservationId":
@@ -235,7 +235,7 @@ class TestControllerManager:
                                             print(f"[ERROR][TestControllerManager][{project_event_controller.project_name}]: {controller_exception}")
                                             continue
 
-                                case ScenarioActType.CS_TO_CSMS_RESPONSE:
+                                case ScenarioActionType.CS_TO_CSMS_RESPONSE:
                                     generate_message_entity = action.generator.generate_true_message_entity(context)
                                     scenario_test_detail_set_entity.generate_message_list.append(generate_message_entity)
 
@@ -253,7 +253,7 @@ class TestControllerManager:
                                             print(
                                                 f"[ERROR][TestControllerManager][{project_event_controller.project_name}]: {controller_exception}")
                                             continue
-                                case ScenarioActType.CSMS_TO_CS_REQUEST:
+                                case ScenarioActionType.CSMS_TO_CS_REQUEST:
                                     generate_message_entity = action.generator.generate_true_message_entity(context)
                                     if not generate_message_entity:
                                         scenario_test_detail_set_entity.fail_cause = "CSMS_TO_CS_REQUEST Generate Fail"
@@ -293,7 +293,7 @@ class TestControllerManager:
                                 case _:
                                     row.append(str(action))
                         except Exception as inner_e:
-                            print(f"[ERROR][TestControllerManager][Action][{action.scenario_act_type}] combo={combo}: {inner_e}")
+                            print(f"[ERROR][TestControllerManager][Action][{action.scenario_action_type}] combo={combo}: {inner_e}")
                             traceback.print_exc()
                             continue
                     result.append(row)
@@ -324,10 +324,10 @@ class TestControllerManager:
     def get_scenario_action_list(self, scenario_list, test_entity, session):
         action_list = []
         for scenario in scenario_list:
-            match ScenarioActType.get_act_type(scenario):
-                case ScenarioActType.CS_TO_CSMS_REQUEST:
+            match ScenarioActionType.get_action_type(scenario):
+                case ScenarioActionType.CS_TO_CSMS_REQUEST:
                     action_list.append(ScenarioActionDTO(
-                        scenario_act_type=ScenarioActType.CS_TO_CSMS_REQUEST,
+                        scenario_action_type=ScenarioActionType.CS_TO_CSMS_REQUEST,
                         generator=Generator(
                             config=self.config,
                             message_name=scenario.message,
@@ -340,9 +340,9 @@ class TestControllerManager:
                             session = session
                         )
                     ))
-                case ScenarioActType.CS_TO_CSMS_RESPONSE:
+                case ScenarioActionType.CS_TO_CSMS_RESPONSE:
                     action_list.append(ScenarioActionDTO(
-                        scenario_act_type=ScenarioActType.CS_TO_CSMS_RESPONSE,
+                        scenario_action_type=ScenarioActionType.CS_TO_CSMS_RESPONSE,
                         generator=Generator(
                             config=self.config,
                             message_name=scenario.message,
@@ -356,9 +356,9 @@ class TestControllerManager:
                         )
                     ))
                     pass
-                case ScenarioActType.CSMS_TO_CS_REQUEST:
+                case ScenarioActionType.CSMS_TO_CS_REQUEST:
                     action_list.append(ScenarioActionDTO(
-                        scenario_act_type=ScenarioActType.CSMS_TO_CS_REQUEST,
+                        scenario_action_type=ScenarioActionType.CSMS_TO_CS_REQUEST,
                         generator=Generator(
                             config=self.config,
                             message_name=scenario.message,
@@ -371,7 +371,7 @@ class TestControllerManager:
                             session=session
                         )
                     ))
-                case ScenarioActType.CSMS_TO_CS_RESPONSE | _:
+                case ScenarioActionType.CSMS_TO_CS_RESPONSE | _:
                     pass
         return action_list
 

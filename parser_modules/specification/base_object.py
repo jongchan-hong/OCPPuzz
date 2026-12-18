@@ -4,7 +4,7 @@ import json
 from parser_modules.json.json_schema import PropertyType
 from parser_modules.specification.field import Field
 
-class Object:
+class SpecificationObject:
     def __init__(self, name, description, field_tables):
         self.name = name
         self.description = description

@@ -1,7 +1,8 @@
 from typing import List, Optional
 from dto.gpt_retry_dto import GPTRetryDTO
 from dto.instruction_message_dto import InstructionMessageDTO
-from exception.gpt_exception_interface import GPTExceptionInterface
+from exception.gpt_exception import GPTException
+
 
 class InstructionConfig:
     content: str
@@ -12,7 +13,8 @@ class InstructionConfig:
     run_request_instructions: List[str]
     timeout: int
     messages: List[InstructionMessageDTO]
-    def getMessages(self) -> List[dict]:
+
+    def get_messages(self) -> List[dict]:
         return [{"role": msg.role, "content": msg.content} for msg in self.messages]
 
     @property
@@ -22,7 +24,7 @@ class InstructionConfig:
             instructions.append(
                 f"# This question is a retry, and the response you previously provided is as follows: {self.gpt_retry_dto.error_content}"
             )
-            if isinstance(self.gpt_retry_dto.exception, GPTExceptionInterface):
+            if isinstance(self.gpt_retry_dto.exception, GPTException):
                 instructions.append(self.gpt_retry_dto.exception.get_instruction_message_for_gpt())
             else:
                 instructions.append(f"# Internal Error Occurred: {str(self.gpt_retry_dto.exception)}")

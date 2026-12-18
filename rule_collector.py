@@ -11,13 +11,13 @@ from storage.entity.rule_collect_detail_entity import RuleCollectDetailEntity
 from storage.entity.rule_collect_entity import RuleCollectEntity
 from storage.entity.rule_collect_fail_entity import RuleCollectFailEntity
 from storage.entity.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
-from llm_modules.instruction_configs.constraint_instruction_config import ConstraintInstructionConfig
+from llm_modules.instruction_configs.constraint import ConstraintInstructionConfig
 from storage.db_engine import engine
 from typing import List, Optional
 from dto.gpt_retry_dto import GPTRetryDTO
 import json
 import logging
-from llm_modules.gpt import GPTModule
+from llm_modules.clients.gpt import GPTClient
 import queue
 import time
 import re
@@ -57,7 +57,7 @@ def register(
         s3_config=s3_config
     )
     constraint_instruction_config.append_previous_responses(name, rule_collect_entity)
-    gpt_module = GPTModule(API_KEY)
+    gpt_client = GPTClient(API_KEY)
     result: str = ""
     rule_extraction_result:Optional[RuleExtractionResult] = None
     currentException:Optional[Exception] = None
@@ -65,7 +65,7 @@ def register(
 
 
     try:
-        result = gpt_module.run(constraint_instruction_config)
+        result = gpt_client.run(constraint_instruction_config)
 
         if result != constraint_instruction_config.end_mark:
             result_dict = json.loads(result)

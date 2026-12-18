@@ -32,28 +32,28 @@ class ConditionEnum(Enum):
 
 
 
-class ConditionDefine(object):
+class ConditionDefinitions:
     PASS_LIST = [
         ConditionEnum.UNTESTABLE_CONDITION
     ]
 
     @staticmethod
-    def isPassCondition(rule: Rule):
+    def is_pass_condition(rule: Rule):
         if not rule.conditions:
             return False
         for condition in rule.conditions:
-            condition_enum = ConditionDefine.getConditionEnum(condition)
+            condition_enum = ConditionDefinitions.get_condition_enum(condition)
             if condition_enum is None:
                 print("@@ unknown condition type::")
                 print(condition)
                 print(rule)
                 return True
-            if condition_enum in ConditionDefine.PASS_LIST:
+            if condition_enum in ConditionDefinitions.PASS_LIST:
                 return True
         return False
 
     @staticmethod
-    def getConditionEnum(condition: Condition):
+    def get_condition_enum(condition: Condition):
         if condition.attribute == "bothConnectionsImplemented":
             return ConditionEnum.UNTESTABLE_CONDITION
         if condition.attribute == "loggingInformationAvailable":

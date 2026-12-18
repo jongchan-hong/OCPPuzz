@@ -16,12 +16,12 @@ from storage.entity.scenario_collect_detail_entity import ScenarioCollectDetailE
 from storage.entity.scenario_collect_entity import ScenarioCollectEntity
 from storage.entity.scenario_collect_fail_entity import ScenarioCollectFailEntity
 
-from llm_modules.instruction_configs.scenario_instruction_config import ScenarioInstructionConfig
+from llm_modules.instruction_configs.scenario import ScenarioInstructionConfig
 from storage.db_engine import engine
 from typing import List, Optional
 from dto.gpt_retry_dto import GPTRetryDTO
 import json
-from llm_modules.gpt import GPTModule
+from llm_modules.clients.gpt import GPTClient
 from storage.loader.model_loader import ModelLoader
 from storage.s3 import get_s3_config
 
@@ -66,7 +66,7 @@ def register(
         s3_config=s3_config
     )
     scenario_instruction_config.append_previous_responses(object_name=scenario_page_dto.scenario_name, scenario_collect_entity=scenario_collect_entity, gpt_retry_dto = retry_dto)
-    gpt_module = GPTModule(API_KEY)
+    gpt_client = GPTClient(API_KEY)
     result: str = ""
     scenario_collect_result:Optional[ScenarioCollectResult] = None
     currentException: Optional[Exception] = None
@@ -89,7 +89,7 @@ def register(
 
     try:
         print("Run!")
-        result = gpt_module.run(scenario_instruction_config)
+        result = gpt_client.run(scenario_instruction_config)
 
         if result == scenario_instruction_config.end_mark:
             is_clear = True

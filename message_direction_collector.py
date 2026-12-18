@@ -12,8 +12,8 @@ from storage.entity.message_direction_fail_entity import MessageDirectionFailEnt
 from exception.gpt_impossible_exception import GPTImpossibleException
 from exception.more_information_required_exception import MoreInformationRequiredException
 from exception.not_supported_reference_message_exception import NotSupportedReferenceMessageException
-from llm_modules.instruction_configs.message_direction_instruction_config import MessageDirectionInstructionConfig
-from llm_modules.gpt import GPTModule
+from llm_modules.instruction_configs.message_direction import MessageDirectionInstructionConfig
+from llm_modules.clients.gpt import GPTClient
 from parser_modules.parser import Parser
 from constants.version_config import Config, version201
 from parser_modules.specification.message import Message
@@ -53,12 +53,12 @@ def register(
        session.add(MessageDirectionFailEntity(message_direction_entity, current_message.name, FailCause.IMPOSSILBE))
        return
    message_direction_instruction_config = MessageDirectionInstructionConfig(current_message.description, retry_dto)
-   gpt_module = GPTModule(API_KEY)
+   gpt_client = GPTClient(API_KEY)
    result: str = ""
    message_direction_dto: Optional[MessageDirectionDTO] = None
 
    try:
-       result = gpt_module.run(message_direction_instruction_config)
+       result = gpt_client.run(message_direction_instruction_config)
        content_dict = json.loads(result)
        message_direction_dto = MessageDirectionDTO(**content_dict)
        validate(message_direction_dto, messages)

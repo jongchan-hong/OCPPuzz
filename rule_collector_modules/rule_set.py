@@ -1,4 +1,4 @@
-from rule_collector_modules.constraint_define import ConstraintDefine, ConstraintEnum
+from rule_collector_modules.constraint_definitions import ConstraintDefinitions, ConstraintEnum
 from dto.constraint_collect_dto import Rule, Condition, Constraint
 
 
@@ -53,7 +53,7 @@ class RuleSet(set):
             return True
 
     def get_equivalent_rule(self, rule: Rule):
-        constraint_enum = ConstraintDefine.getConstraintEnum(rule.constraint)
+        constraint_enum = ConstraintDefinitions.get_constraint_enum(rule.constraint)
 
         if constraint_enum == ConstraintEnum.VALUE_FROM and len(rule.constraint.values) > 1:
             rule.constraint = Constraint(

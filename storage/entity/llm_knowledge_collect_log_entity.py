@@ -3,7 +3,7 @@ from sqlalchemy.orm import relationship
 from storage.entity.base_entity import BaseEntity  
 import json
 
-from llm_modules.instruction_configs.knowledge_instruction_config import KnowledgeInstructionConfig
+from llm_modules.instruction_configs.knowledge import KnowledgeInstructionConfig
 
 
 class LLMKnowledgeCollectInstructionMessageEntity(BaseEntity):

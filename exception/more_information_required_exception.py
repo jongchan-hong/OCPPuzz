@@ -1,7 +1,7 @@
+from exception.gpt_exception import GPTException
 
-from llm_modules.instruction_configs.message_direction_instruction_config import GPTExceptionInterface
 
-class MoreInformationRequiredException(GPTExceptionInterface, Exception):
+class MoreInformationRequiredException(GPTException):
     def __init__(self, message: str, description:str):
         super().__init__(f"MoreInformationRequiredException")
         self.message = message

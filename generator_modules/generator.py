@@ -8,7 +8,7 @@ from parser_modules.json.json_schema import JsonSchema, PropertyType, Definition
 from parser_modules.parser import Parser
 from rule_collector_modules.rule_set import RuleSet
 from constants.version_config import Config
-from rule_collector_modules.constraint_define import ConstraintDefine, ConstraintEnum
+from rule_collector_modules.constraint_definitions import ConstraintDefinitions, ConstraintEnum
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from storage.entity.generate_entity import GenerateEntity
 from storage.entity.generate_message_entity import GenerateMessageEntity
@@ -266,7 +266,7 @@ class Generator:
                         if self.descriptive_rule_result is not None:
                             descriptive_rule_list = self.descriptive_rule_result.get_rule_list(object_name = object_name, field_name=sub_key)
                             for rule in descriptive_rule_list:
-                                constraint_enum = ConstraintDefine.getConstraintEnum(rule.constraint)
+                                constraint_enum = ConstraintDefinitions.get_constraint_enum(rule.constraint)
                                 if "item" in item:
                                     match constraint_enum:
                                         case ConstraintEnum.MAX_LENGTH | ConstraintEnum.ENUM:
@@ -295,7 +295,7 @@ class Generator:
                                                     sub_item["rules"].add(match_manual_rule.rule, rule_field_name=sub_key)
                                         for field_rule in field.get_rule_list():
                                             if "item" in sub_item:
-                                                constraint_enum = ConstraintDefine.getConstraintEnum(field_rule.constraint)
+                                                constraint_enum = ConstraintDefinitions.get_constraint_enum(field_rule.constraint)
                                                 match constraint_enum:
                                                     case ConstraintEnum.MAX_LENGTH|ConstraintEnum.ENUM:
                                                         sub_item["item"]["rules"].add(field_rule, rule_field_name=sub_key)
@@ -309,7 +309,7 @@ class Generator:
             if self.descriptive_rule_result is not None:
                 descriptive_rule_list = self.descriptive_rule_result.get_rule_list(object_name=self.message_name, field_name=key)
                 for rule in descriptive_rule_list:
-                    constraint_enum = ConstraintDefine.getConstraintEnum(rule.constraint)
+                    constraint_enum = ConstraintDefinitions.get_constraint_enum(rule.constraint)
                     if "item" in item:
                         match constraint_enum:
                             case ConstraintEnum.MAX_LENGTH | ConstraintEnum.ENUM|ConstraintEnum.VALUE_FROM:
@@ -322,7 +322,7 @@ class Generator:
                     for field in message.fields:
                         if field.name == key:
                             for field_rule in field.get_rule_list():
-                                constraint_enum = ConstraintDefine.getConstraintEnum(field_rule.constraint)
+                                constraint_enum = ConstraintDefinitions.get_constraint_enum(field_rule.constraint)
                                 if "item" in item:
                                     match constraint_enum:
                                         case ConstraintEnum.MAX_LENGTH|ConstraintEnum.ENUM|ConstraintEnum.VALUE_FROM:

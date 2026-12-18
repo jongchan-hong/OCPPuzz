@@ -1,5 +1,5 @@
 import random
-class GenerateNumberValueConfig:
+class NumberValueConfig:
     def __init__(self):
         self.max_decimal_places: int = 10
         self.required: bool = False

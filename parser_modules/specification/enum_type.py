@@ -1,4 +1,4 @@
-from parser_modules.parser_util import is_value_point
+from parser_modules.specification.table_markers import is_value_point
 from constants.parse_mode import ParseMode
 from typing import List
 

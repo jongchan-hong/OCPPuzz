@@ -1,8 +1,8 @@
 from typing import Optional
 from dto.gpt_retry_dto import GPTRetryDTO
 from dto.instruction_message_dto import InstructionMessageDTO
-from llm_modules.instruction_configs.instruction_config import InstructionConfig
-from exception.gpt_exception_interface import GPTExceptionInterface
+from llm_modules.instruction_configs.base import InstructionConfig
+from exception.gpt_exception import GPTException
 
 class MessageDirectionInstructionConfig(InstructionConfig):
     IMPOSSIBLE = "[IMPOSSIBLE]"
@@ -51,7 +51,7 @@ class MessageDirectionInstructionConfig(InstructionConfig):
             append_content.append(
                 f"# This question is a retry, and the response you previously provided is as follows: {self.gpt_retry_dto.error_content}"
             )
-            if isinstance(self.gpt_retry_dto.exception, GPTExceptionInterface):
+            if isinstance(self.gpt_retry_dto.exception, GPTException):
                 append_content.append(self.gpt_retry_dto.exception.get_instruction_message_for_gpt())
             else:
                 append_content.append(f"# Internal Error Occurred: {str(self.gpt_retry_dto.exception)}")

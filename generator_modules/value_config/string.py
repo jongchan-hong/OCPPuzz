@@ -10,7 +10,7 @@ import random
 from generator_modules.constraint.population_constraint import PopulationConstraint
 
 
-class GenerateStringValueConfig:
+class StringValueConfig:
     DEFAULT_MIN_LENGTH = 0
     DEFAULT_MAX_LENGTH = 12000
 

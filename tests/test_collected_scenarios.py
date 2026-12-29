@@ -126,21 +126,28 @@ class CollectedScenarios(unittest.TestCase):
         self.assertEqual(result["triggerReason"], "RemoteStart")
 
     def test_transaction_sequence_counts_events_only_and_resets_on_new_start(self):
+        self.source(132, "For every EVSE", "number of TransactionEventRequest messages generated about that EVSE")
+        for page, action in ((373, "AuthorizeRequest"), (401, "StatusNotificationRequest")):
+            self.source(page, action)
+            self.assertNotIn("seqNo", self.schemas[action].properties)
         self.source(133, "1.3.2.1. Sequence number generation", "increase the seqNo by 1")
         self.source(140, "E01.FR.07", "Sequence Number Generation")
         self.source(101, "RequestStopTransactionRequest", "trigger = RemoteStop")
         # Collected C06 has status and authorization messages between transaction events.
         for cycle in range(2):
             numbers = []
+            ids = set()
             for step in self.scenarios[27].scenario_list:
                 if step.message == "TransactionEventRequest":
                     result = self.generate(step.model_copy(deep=True))
                     numbers.append(result["seqNo"])
+                    ids.add(result["transactionInfo"]["transactionId"])
                     self.context.generate_message_entity_list.append(message(step.message, **result))
                 else:
                     self.context.generate_message_entity_list.append(message(step.message))
             with self.subTest(cycle=cycle):
                 self.assertEqual(numbers, [0, 1, 2, 3])
+                self.assertEqual(len(ids), 1)
 
     def test_sequence_can_continue_an_existing_transaction(self):
         self.context = PayloadContext([

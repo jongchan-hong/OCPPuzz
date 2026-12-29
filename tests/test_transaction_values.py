@@ -66,6 +66,27 @@ class TransactionFieldTests(unittest.TestCase):
                     self.assertEqual((self.ctx.event_type, self.ctx.trigger_reason), (event, trigger))
                     self.assertIn("chargingState", result["transactionInfo"])
 
+    def test_interleaved_events_follow_the_selected_transaction_or_evse(self):
+        def event(kind, transaction, number, **fields):
+            return record("TransactionEventRequest", eventType=kind, seqNo=number,
+                          transactionInfo={"transactionId": transaction}, **fields)
+
+        self.ctx.generate_message_entity_list.extend([
+            event("Started", "a", 0, evse={"id": 1}),
+            event("Started", "b", 0, evse={"id": 2}),
+            event("Updated", "a", 1),
+            record("AuthorizeRequest"),
+            event("Ended", "b", 1),
+            record("StatusNotificationRequest", evseId=2),
+        ])
+        for parent, field, value in [("transactionInfo", "transactionId", "a"), ("evse", "id", 1)]:
+            with self.subTest(parent=parent):
+                self.fixed.set_value(parent, field, value)
+                result = self.generate("Updated", "ChargingStateChanged")
+                self.assertEqual(result["seqNo"], 2)
+                self.assertEqual(result["transactionInfo"]["transactionId"], "a")
+                self.fixed.del_value(parent, field)
+
     def test_stop_request_requires_remote_reason(self):
         self.ctx.generate_message_entity_list.append(record("RequestStopTransactionRequest"))
         result = self.generate("Ended", "RemoteStop")

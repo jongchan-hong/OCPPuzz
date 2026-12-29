@@ -135,16 +135,30 @@ class PayloadContext:
     def last_transaction_event_type(self):
         return self._latest_payload("TransactionEventRequest").get("eventType")
 
-    def next_transaction_sequence(self):
-        """E01.FR.07. Only TransactionEventRequest advances this sequence."""
+    def previous_transaction_event(self, transaction_id=None, evse_id=None):
+        """Find the last event for the selected transaction, even if it omitted evse."""
         if self.event_type == "Started":
-            return 0
-        last = next(self._transaction_events(), {})
-        return last.get("seqNo", -1) + 1
+            return {}
+        if transaction_id is None and evse_id is None:
+            return next(self._transaction_events(), {})
+        latest = {}
+        for message in reversed(self.generate_message_entity_list):
+            if message.action != "TransactionEventRequest":
+                continue
+            event = message.get_payload_dict() or {}
+            key = (event.get("transactionInfo") or {}).get("transactionId")
+            if key is None:
+                continue
+            latest.setdefault(key, event)
+            if transaction_id is not None:
+                if key != transaction_id:
+                    continue
+            elif (event.get("evse") or {}).get("id") != evse_id:
+                continue
+            return {} if latest[key].get("eventType") == "Ended" else latest[key]
+        return {}
 
-    def next_sequence(self, action):
-        if action == "TransactionEventRequest":
-            return self.next_transaction_sequence()
+    def next_report_sequence(self, action):
         sources = self.REPORT_REQUESTS.get(action)
         if sources is None:
             return None

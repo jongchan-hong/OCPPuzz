@@ -174,7 +174,6 @@ class TestControllerManager:
                         try:
                             match action.scenario_action_type:
                                 case ScenarioActionType.CS_TO_CSMS_REQUEST:
-                                    self.set_fix_value(action, context)
                                     generate_message_entity = None
                                     if i == gen_idx and gen.generator == action.generator:
                                         generate_message_entity = action.generator.generate_message_entity(combo, context)
@@ -303,15 +302,6 @@ class TestControllerManager:
 
     async def is_first_transaction_event_after_authorization(self, condition):
         return condition.target == "context.isFirstTransactionEventAfterAuthorization" and condition.values[0] == "true"
-
-    def set_fix_value(self, action, context):
-        transaction_id = context.get_saved_transaction_id()
-        if transaction_id:
-            action.generator.fix_value_container.set_value(
-                parent_key="transactionInfo",
-                field_name="transactionId",
-                value=transaction_id
-            )
 
     def get_scenario_action_list(self, scenario_list, test_entity, session):
         action_list = []

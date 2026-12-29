@@ -123,6 +123,13 @@ class PayloadGenerator(object):
         return result
 
 
+    def _previous_transaction_event(self):
+        fixed = self.fix_value_container
+        return self.context.previous_transaction_event(
+            fixed.get_value("transactionInfo", "transactionId") if fixed else None,
+            fixed.get_value("evse", "id") if fixed else None,
+        )
+
     def _transaction_inputs(self):
         fields = self.context.take_transaction_overrides()
         trigger = self.rules["properties"].get("triggerReason")
@@ -473,7 +480,10 @@ class PayloadGenerator(object):
                         raise UncreatableValueException("unknown constraint in generate_integer_value")
 
         if property_value_generate_config.property_key == "seqNo" and not config.is_determine_property:
-            sequence = self.context.next_sequence(self.message_name)
+            if self.message_name == "TransactionEventRequest":
+                sequence = self._previous_transaction_event().get("seqNo", -1) + 1
+            else:
+                sequence = self.context.next_report_sequence(self.message_name)
             if sequence is not None:
                 config.restrict_values([sequence])
         if self.context.required_reservation_id_constraint and property_value_generate_config.property_key == "reservationId":
@@ -1350,6 +1360,11 @@ class PayloadGenerator(object):
                     parent_key=property_value_generate_config.parent_key,
                     field_name=property_value_generate_config.property_key
                 )
+            if (fix_value is None and self.message_name == "TransactionEventRequest"
+                    and property_value_generate_config.parent_key == "transactionInfo"
+                    and property_value_generate_config.property_key == "transactionId"):
+                previous = self._previous_transaction_event()
+                fix_value = (previous.get("transactionInfo") or {}).get("transactionId")
             if fix_value is not None and not self.has_determine_value(property_value_generate_config.property_value):
                 return fix_value
             match property_value_generate_config.property_value["info"].type:

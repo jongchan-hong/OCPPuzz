@@ -59,8 +59,29 @@ class EntryPointTests(unittest.TestCase):
         self.assertTrue((ROOT / version201.appendices_document_path).is_file())
 
     def test_validator_entry_point(self):
-        self.assertTrue(callable(validator.main))
-        self.assertTrue(callable(validator.Validator))
+        from ocppuzz.validation import validator as implementation
+
+        self.assertIs(validator.Validator, implementation.Validator)
+        self.assertIs(validator.AnalysisResult, implementation.AnalysisResult)
+        self.assertIs(validator.main, implementation.main)
+        with patch.object(implementation, "main") as main:
+            runpy.run_path(str(ROOT / "validator.py"), run_name="__main__")
+            main.assert_called_once_with()
+
+    def test_collector_entry_points_dispatch_only_when_run(self):
+        jobs = {
+            "rule_collector.py": "scripts.collect.rules",
+            "scenario_collector.py": "scripts.collect.scenarios",
+            "message_direction_collector.py": "scripts.collect.message_directions",
+        }
+        for filename, module in jobs.items():
+            with self.subTest(filename=filename), patch("runpy.run_module") as dispatch:
+                path = ROOT.joinpath(*module.split(".")).with_suffix(".py")
+                self.assertTrue(path.is_file(), path)
+                runpy.run_path(str(ROOT / filename))
+                dispatch.assert_not_called()
+                runpy.run_path(str(ROOT / filename), run_name="__main__")
+                dispatch.assert_called_once_with(module, run_name="__main__")
 
 
 class ControllerTests(unittest.IsolatedAsyncioTestCase):

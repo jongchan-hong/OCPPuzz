@@ -11,7 +11,7 @@ from unittest.mock import patch
 from openpyxl import load_workbook
 
 from ocppuzz.dto.constraint_collect_dto import Cause, Constraint, Rule
-from validator import AnalysisResult, Validator, main
+from ocppuzz.validation.validator import AnalysisResult, Validator, main
 
 
 def execution(project="Citrine", response=None, error=None):

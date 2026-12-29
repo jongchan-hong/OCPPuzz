@@ -47,6 +47,7 @@ class LayoutTests(unittest.TestCase):
     def test_script_modules_are_available_without_running_jobs(self):
         jobs = {
             "analysis": ("constraints", "coverage_graph", "rules", "rule_increase_rate"),
+            "collect": ("message_directions", "rules", "scenarios"),
             "export": ("descriptive_rules", "message_directions", "scenarios"),
             "knowledge": ("collect", "report", "report_v2"),
             "maintenance": ("ocpp_core_auth_maker",),

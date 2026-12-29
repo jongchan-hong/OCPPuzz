@@ -4,6 +4,9 @@ Run a job from the repository root with `python -m` followed by the module name 
 Review the database settings and job parameters first. Some jobs query or update a database, write files or call a model as soon as Python loads the module.
 Use `python -m dataset.summary` to preview the bundled data offline.
 
+The root commands `python message_direction_collector.py`, `python rule_collector.py` and `python scenario_collector.py`
+run the jobs in [collect/](collect/). See [collector settings](../INSTALL.md#collector-settings) before running them.
+
 | Previous module | Current module |
 | --- | --- |
 | `convenience_scripts.ocpp_core_auth_maker` | `scripts.maintenance.ocpp_core_auth_maker` |

@@ -10,6 +10,10 @@ from test_controller_modules.test_project_controller.citrine_event_controller im
 
 class ScenarioSet(set):
     PARTICIPANTS = ["CSMS", "Charging Station", "Local Controller"]
+    # Sequence diagrams use shorter labels than the corresponding message tables.
+    FIELD_ALIASES = {
+        "StatusNotificationRequest": {"status": "connectorStatus"},
+    }
 
     def __init__(self, *args, parser:Parser = None, json_schemas:Dict[str, JsonSchema] = None):
         super().__init__(*args)
@@ -94,7 +98,10 @@ class ScenarioSet(set):
 
         valid_fix_values = []
 
+        aliases = self.FIELD_ALIASES.get(scenario.message, {})
         for fix_value in scenario.fix_value_list or []:
+            if fix_value.name in aliases:
+                fix_value = fix_value.model_copy(update={"name": aliases[fix_value.name]})
             parent, field = fix_value.field_path()
             data = json_schema.get_data(field_name=field, parent_field_name=parent)
             if not data:

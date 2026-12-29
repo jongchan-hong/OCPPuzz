@@ -206,3 +206,30 @@ class CollectedScenarios(unittest.TestCase):
                         self.context.generate_message_entity_list.append(message(request, requestId=12))
                     result = self.generate(self.step(number, action))
                     self.assertEqual(result["seqNo"], 0 if new_request else 3)
+
+    def test_reservation_status_shorthand_reaches_connector_status(self):
+        self.source(401, "StatusNotificationRequest", "connectorStatus ConnectorStatusEnumType")
+        self.source(222, "H01.FR.23", "connectorStatus = Reserved")
+        self.source(223, "H02", "StatusNotificationRequest(status = Available)")
+        self.source(224, "H03", "StatusNotificationRequest(status = Reserved")
+        self.source(225, "StatusNotificationRequest(status = Reserved")
+        self.source(227, "H04", "status Available")
+        for number in (87, 88, 90, 92, 93, 94, 95):
+            with self.subTest(scenario=number):
+                expected = "Available" if number in (92, 95) else "Reserved"
+                step = self.step(number, "StatusNotificationRequest")
+                result = self.generate(step)
+                self.assertEqual(step.get_fix_value_container().get_value(step.message, "connectorStatus"), expected)
+                self.assertEqual(result["connectorStatus"], expected)
+                self.assertNotIn("status", result)
+                if number != 95:
+                    response = self.scenarios[number - 1].scenario_list[1].model_copy(deep=True)
+                    self.assertEqual(self.generate(response)["status"], "Accepted")
+
+    def test_status_alias_does_not_bypass_schema_checks(self):
+        step = self.step(88, "StatusNotificationRequest")
+        step.fix_value_list[0].value = "Accepted"
+        validator = ScenarioSet(json_schemas=self.schemas)
+        validator.is_valid_fix_values(step)
+        self.assertFalse(step.fix_value_list)
+        self.assertEqual(validator.invalid_fix_value_enum_cnt, 1)

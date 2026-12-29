@@ -111,6 +111,8 @@ The validator prints mismatch tables and writes Excel reports under `results/<ti
 
 ## Structure
 
+See the [module path guide](docs/module-paths.md) to update imports in local scripts and notebooks.
+
 | Path | Contents |
 | --- | --- |
 | [`open-source/`](open-source/) | Four bundled CSMS implementations, each with its own license |

@@ -5,6 +5,7 @@ from importlib import import_module
 from importlib.util import find_spec
 from pathlib import Path
 from pkgutil import walk_packages
+import re
 import unittest
 
 
@@ -40,9 +41,27 @@ class LayoutTests(unittest.TestCase):
                     continue
                 package = node.module.partition(".")[0]
                 where = f"{path.relative_to(ROOT)} line {node.lineno} imports {node.module}"
-                self.assertFalse(package.endswith("_modules"), where)
+                self.assertFalse(package.endswith(("_modules", "_scripts")), where)
+                self.assertNotIn(package, {"constants", "dto", "storage", "exception"}, where)
                 if package in ("ocppuzz", "dataset", "util", "command", "scripts"):
                     self.assertIsNotNone(find_spec(node.module), where)
+
+    def test_repository_guide_links_and_module_mappings(self):
+        guide = ROOT / "docs" / "module-paths.md"
+        for path in (ROOT / "README.md", ROOT / "INSTALL.md", ROOT / "scripts" / "README.md", guide):
+            text = path.read_text(encoding="utf-8")
+            for target in re.findall(r"\]\(([^)]+)\)", text):
+                if target.startswith(("#", "https://", "http://", "open-source/")):
+                    continue
+                relative = target.split("#")[0]
+                with self.subTest(document=path.name, target=relative):
+                    self.assertTrue((path.parent / relative).exists())
+        for path in (guide, ROOT / "scripts" / "README.md"):
+            current = re.findall(r"^\| `[^\n`]+` \| `([\w.]+)` \|$", path.read_text(encoding="utf-8"), re.M)
+            self.assertTrue(current)
+            for name in current:
+                with self.subTest(module=name):
+                    self.assertIsNotNone(find_spec(name))
 
     def test_script_modules_are_available_without_running_jobs(self):
         jobs = {

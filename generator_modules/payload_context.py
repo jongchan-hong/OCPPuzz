@@ -66,6 +66,15 @@ class PayloadContext:
         self.event_type = None
         self.trigger_reason = None
 
+    def take_transaction_overrides(self):
+        fields = {"eventType": self.force_event_type, "triggerReason": self.force_trigger_reason}
+        self.force_event_type = self.force_trigger_reason = None
+        return {name: value for name, value in fields.items() if value is not None}
+
+    def update_transaction_fields(self, payload):
+        self.event_type = payload.get("eventType")
+        self.trigger_reason = payload.get("triggerReason")
+
     def get_trigger_reason(self, values):
         if "ChargingStateChanged" in values and self.trigger_reason == "ChargingStateChanged":
             return "ChargingStateChanged"

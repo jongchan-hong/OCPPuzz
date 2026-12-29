@@ -123,21 +123,21 @@ class PayloadGenerator(object):
         return result
 
 
-    def create(self, context:PayloadContext = None):
+    def create(self, context: PayloadContext = None):
+        self.determine_hit = False
         self.context = context if context is not None else PayloadContext()
-        seed = self.make_seed(self.message_name, self.rules)
-        if self.message_name == "TransactionEventRequest":
-            if self.context.force_event_type:
-                seed["eventType"] = self.context.force_event_type
-                self.context.set_force_event_type(None)
-            if self.context.force_trigger_reason:
-                seed["triggerReason"] =self.context.force_trigger_reason
-                self.context.set_force_trigger_reason(None)
-
-        result = self.clean_json(seed)
+        transaction = self.message_name == "TransactionEventRequest"
+        fixed = self.context.take_transaction_overrides() if transaction else {}
+        seed = self.make_seed(self.message_name, self.rules, force_property_set=fixed)
+        if transaction:
+            # A rule may also have requested an override while building the payload.
+            seed.update(self.context.take_transaction_overrides())
+            self.context.update_transaction_fields(seed)
         if self.determine_rule and not self.determine_hit:
-            raise UncreatableValueException(f"determine rule was not affected {self.determine_generate_rule_combination_value.generate_rule_id}")
-        return  result
+            raise UncreatableValueException(
+                f"determine rule was not affected {self.determine_generate_rule_combination_value.generate_rule_id}"
+            )
+        return self.clean_json(seed)
 
     def print_generate_rule_entity_ids(self, data):
         if isinstance(data, dict):
@@ -1122,15 +1122,9 @@ class PayloadGenerator(object):
         else:
             raise UncreatableValueException("No string satisfies the combined constraints")
 
-        if generate_value_result != "":
-            if property_value_generate_config.property_key == "idToken":
-                type_value = property_value_generate_config.result.get("type")
-                self.test_controller_manager.insert_id_token(generate_value_result, type_value)
-            if self.context:
-                if property_value_generate_config.property_key == "eventType":
-                    self.context.set_event_type(generate_value_result)
-                if property_value_generate_config.property_key == "triggerReason":
-                    self.context.set_trigger_reason(generate_value_result)
+        if generate_value_result != "" and property_value_generate_config.property_key == "idToken":
+            type_value = property_value_generate_config.result.get("type")
+            self.test_controller_manager.insert_id_token(generate_value_result, type_value)
         return generate_value_result
 
     def insert_at_random_position(self, original: str, to_insert: str) -> str:
@@ -1370,6 +1364,13 @@ class PayloadGenerator(object):
         used_property_key_set.update(result)
         wait_for_another_property_used_key_list = []
 
+        first = {}
+        if object_name == "TransactionEventRequest":
+            # Nested rules read these fields from the context even when the schema
+            # or the scenario supplied them in a different order.
+            first = {key: properties[key] for key in ("eventType", "triggerReason") if key in properties}
+            properties = first | properties
+            self.context.update_transaction_fields(result)
         for property_key, property_value in properties.items():
             if pending is not None and property_key not in pending:
                 continue
@@ -1392,10 +1393,10 @@ class PayloadGenerator(object):
             )
             try:
                 gen_property_value = self.property_value_generate(property_value_generate_config)
-                if gen_property_value is PayloadGenerator.EMPTY_VALUE:
-                    pass
-                else:
+                if gen_property_value is not PayloadGenerator.EMPTY_VALUE:
                     result[property_key] = gen_property_value
+                    if property_key in first:
+                        self.context.update_transaction_fields(result)
             except WaitForAnotherPropertyUsedException as e:
                 wait_for_another_property_used_key_list.append(property_key)
             except ForceConditionException as e:

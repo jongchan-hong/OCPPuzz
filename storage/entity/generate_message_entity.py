@@ -12,6 +12,57 @@ from dateutil import parser
 from datetime import datetime, timedelta, timezone
 
 
+def _normalize_nonnegative_int32(values, key):
+    if key in values and values[key] < 0:
+        # The absolute value of the smallest signed integer is out of range.
+        values[key] = min(-values[key], 2**31 - 1)
+
+
+def _normalize_schedule(schedule, kind, start):
+    periods = schedule.get("chargingSchedulePeriod", [])
+    if periods:
+        periods[0]["startPeriod"] = 0
+    for period in periods:
+        limit = period.get("limit")
+        if isinstance(limit, str):
+            try:
+                limit = float(limit)
+            except ValueError:
+                continue
+        if isinstance(limit, (int, float)):
+            period["limit"] = round(limit, 1)
+
+    if kind == "Relative":
+        schedule.pop("startSchedule", None)
+    elif kind in ("Absolute", "Recurring"):
+        schedule.setdefault("startSchedule", start.isoformat(timespec="milliseconds"))
+
+
+def _normalize_profile(payload, context, test):
+    profile = payload["chargingProfile"]
+    purpose = profile["chargingProfilePurpose"]
+    if purpose == "ChargingStationExternalConstraints":
+        choices = ["ChargingStationMaxProfile", "TxDefaultProfile"]
+        if context.get_saved_transaction_id():
+            choices.append("TxProfile")
+        purpose = profile["chargingProfilePurpose"] = random.choice(choices)
+    if purpose == "ChargingStationMaxProfile":
+        payload["evseId"] = 0
+        if profile["chargingProfileKind"] == "Relative":
+            profile["chargingProfileKind"] = random.choice(["Recurring", "Absolute"])
+    if purpose == "TxProfile":
+        transaction_id = context.get_saved_transaction_id()
+        if not transaction_id and not test:
+            raise UncreatableValueException("TxProfile Must Have Transaction ID")
+        profile["transactionId"] = transaction_id or "temp-transaction-id"
+
+    now = datetime.now(timezone.utc)
+    if "validTo" in profile and parser.isoparse(profile["validTo"]) < now:
+        profile["validTo"] = (now + timedelta(weeks=1)).isoformat(timespec="milliseconds")
+    for schedule in profile.get("chargingSchedule", []):
+        _normalize_schedule(schedule, profile["chargingProfileKind"], now)
+
+
 class GenerateMessageEntity(BaseEntity):
     __tablename__ = 'generate_message'
 
@@ -41,99 +92,28 @@ class GenerateMessageEntity(BaseEntity):
         uselist=False
     )
 
-    def patch_payload(self, context, test = False):
-        dict = self.get_payload_dict()
-        match self.action:
-            case "SetChargingProfile":
-                if "evseId" in dict:
-                    if dict["evseId"] < 0:
-                        dict["evseId"] *= -1
+    def patch_payload(self, context, test=False):
+        payload = self.get_payload_dict()
+        action = self.action.removesuffix("Request")
+        if action in ("SetChargingProfile", "RequestStartTransaction", "ReserveNow"):
+            _normalize_nonnegative_int32(payload, "evseId")
+        if action in ("SetChargingProfile", "RequestStartTransaction"):
+            _normalize_nonnegative_int32(payload.get("chargingProfile", {}), "stackLevel")
 
-                if dict["chargingProfile"]["stackLevel"] < 0:
-                    dict["chargingProfile"]["stackLevel"] *= -1
-
-                if "chargingProfilePurpose" in dict["chargingProfile"]:
-                    if dict["chargingProfile"]["chargingProfilePurpose"] == "ChargingStationExternalConstraints":
-                        dict["chargingProfile"]["chargingProfilePurpose"] = random.choice(
-                            [
-                                "ChargingStationMaxProfile",
-                                "TxDefaultProfile",
-                                "TxProfile"
-                            ]
-                        )
-                    if dict["chargingProfile"]["chargingProfilePurpose"] == "ChargingStationMaxProfile":
-                        dict["evseId"] = 0
-
-                if dict["chargingProfile"]["chargingProfilePurpose"] == "ChargingStationMaxProfile" and dict["chargingProfile"]["chargingProfileKind"] == "Relative":
-                    dict["chargingProfile"]["chargingProfileKind"] = random.choice(["Recurring","Absolute"])
-
-
-                if dict["chargingProfile"]["chargingProfilePurpose"] == "TxProfile":
-                    transaction_id = context.get_saved_transaction_id()
-                    if not transaction_id:
-                        transaction_id = "temp-transaction-id"
-                        if not test:
-                            raise UncreatableValueException("TxProfile Must Have Transaction ID")
-                    dict["chargingProfile"]["transactionId"] = transaction_id
-                schedules = dict["chargingProfile"].get("chargingSchedule", [])
-                for schedule in schedules:
-                    periods = schedule.get("chargingSchedulePeriod", [])
-                    for period in periods:
-                        limit = period.get("limit")
-                        if isinstance(limit, str):
-                            try:
-                                limit = float(limit)
-                            except ValueError:
-                                continue
-                        if isinstance(limit, (int, float)):
-                            period["limit"] = round(limit, 1)
-                if "validTo" in dict["chargingProfile"]:
-                    parsed_time = parser.isoparse(dict["chargingProfile"]["validTo"])
-                    now = datetime.now(parsed_time.tzinfo)
-                    if parsed_time < now:
-                        new_time = now + timedelta(weeks=1)
-                        dict["chargingProfile"]["validTo"] = new_time.isoformat()
-                if "chargingSchedule" in dict["chargingProfile"]:
-                    for i in range(len(dict["chargingProfile"]["chargingSchedule"])):
-                        dict["chargingProfile"]["chargingSchedule"][i]["chargingSchedulePeriod"][0]["startPeriod"] = 0
-                if "chargingProfileKind" in dict["chargingProfile"]:
-                    for i in range(len(dict["chargingProfile"]["chargingSchedule"])):
-                        if not "startSchedule" in dict["chargingProfile"]["chargingSchedule"][i]:
-                            if dict["chargingProfile"]["chargingProfileKind"] in ["Absolute", "Recurring"]:
-                                now = datetime.now(timezone.utc) + timedelta(weeks=1)
-                                dict["chargingProfile"]["chargingSchedule"][i]["startSchedule"] = now.isoformat()
-                        else:
-                            if dict["chargingProfile"]["chargingProfileKind"] == "Relative":
-                                del dict["chargingProfile"]["chargingSchedule"][i]["startSchedule"]
-            case "ReserveNowRequest":
-                if "evseId" in dict:
-                    if dict["evseId"] < 0:
-                        dict["evseId"] *= -1
-            case "RequestStartTransactionRequest":
-                if "evseId" in dict:
-                    if dict["evseId"] < 0:
-                        dict["evseId"] *= -1
-                if "chargingProfile" in dict:
-                    if "stackLevel" in dict["chargingProfile"]:
-                        if dict["chargingProfile"]["stackLevel"] < 0:
-                            dict["chargingProfile"]["stackLevel"] *= -1
-                pass
-            case "GetChargingProfilesRequest":
-                if "chargingProfileId" in dict["chargingProfile"]:
-                    dict["chargingProfile"].pop("chargingProfilePurpose", None)
-                    dict["chargingProfile"].pop("stackLevel", None)
-                    dict["chargingProfile"].pop("chargingLimitSource", None)
-                pass
-            case "CancelReservationRequest":
-                reservation_id = context.get_reservation_id()
-                if reservation_id is not None:
-                    dict["reservationId"] = reservation_id
-        self.payload = json.dumps(dict, ensure_ascii=False)
+        if action == "SetChargingProfile":
+            _normalize_profile(payload, context, test)
+        elif action == "GetChargingProfiles":
+            profile = payload["chargingProfile"]
+            if "chargingProfileId" in profile:
+                for key in ("chargingProfilePurpose", "stackLevel", "chargingLimitSource"):
+                    profile.pop(key, None)
+        elif action == "CancelReservation":
+            reservation_id = context.get_reservation_id()
+            if reservation_id is not None:
+                payload["reservationId"] = reservation_id
+        self.payload = json.dumps(payload, ensure_ascii=False)
         session.commit()
-
-        if "evseId" in dict:
-            return dict["evseId"]
-        return None
+        return payload.get("evseId")
 
     def get_payload_dict(self):
         try:

@@ -15,6 +15,7 @@ import pymupdf
 from constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from dataset.scripts.scenario_result import ScenarioResult
+from dto.scenario_collect_dto import FixValue
 from generator_modules.generator import Generator
 from generator_modules.manual_rule import get_manual_rule_list
 from generator_modules.payload_context import PayloadContext
@@ -233,3 +234,55 @@ class CollectedScenarios(unittest.TestCase):
         validator.is_valid_fix_values(step)
         self.assertFalse(step.fix_value_list)
         self.assertEqual(validator.invalid_fix_value_enum_cnt, 1)
+
+    def test_event_data_names_and_values_from_availability_and_reservation(self):
+        self.source(207, 'component.name = "Connector"', 'variable = "AvailabilityState"')
+        self.source(215, "G05.FR.02", "ConnectorPlugRetentionLock", "Problem, value = true")
+        self.source(222, "H01.FR.23", "H01.FR.24", 'trigger = "Delta", actualValue = "Reserved"')
+        self.source(413, "EventDataType", "actualValue string[0..2500]", "ComponentType", "VariableType")
+        for number, component, variable, value in (
+            (81, "Connector", "AvailabilityState", None),
+            (85, "ConnectorPlugRetentionLock", "Problem", "true"),
+            (89, "Connector", "AvailabilityState", "Reserved"),
+            (91, "Connector", "AvailabilityState", "Reserved"),
+        ):
+            with self.subTest(scenario=number):
+                step = self.step(number, "NotifyEventRequest")
+                result = self.generate(step)
+                event, = result["eventData"]
+                fields = step.get_fix_value_container()
+                self.assertEqual(fields.get_value("component", "name"), component)
+                self.assertEqual(fields.get_value("variable", "name"), variable)
+                self.assertEqual(event["component"]["name"], component)
+                self.assertEqual(event["variable"]["name"], variable)
+                if value is not None:
+                    self.assertEqual(event["actualValue"], value)
+                if variable == "AvailabilityState":
+                    self.assertEqual(event["trigger"], "Delta")
+                    self.assertEqual(fields.get_value("eventData", "trigger"), "Delta")
+
+    def test_explicit_periodic_trigger_and_cleared_flag_are_preserved(self):
+        self.source(349, "N08.FR.05", "set trigger to Periodic")
+        self.source(413, "Cleared is set to true")
+        for number, key, expected in [(135, "cleared", True), (136, "trigger", "Periodic")]:
+            with self.subTest(scenario=number):
+                event, = self.generate(self.step(number, "NotifyEventRequest"))["eventData"]
+                self.assertEqual(event[key], expected)
+
+    def test_explicit_event_fields_win_and_revalidation_is_stable(self):
+        step = self.step(89, "NotifyEventRequest")
+        step.fix_value_list.extend([
+            FixValue(name="variable.name", value="Problem"),
+            FixValue(name="eventData.trigger", value="Periodic"),
+        ])
+        for _ in range(2):
+            event, = self.generate(step)["eventData"]
+            self.assertEqual(event["variable"]["name"], "Problem")
+            self.assertEqual(event["trigger"], "Periodic")
+            self.assertEqual(len(step.fix_value_list), 4)
+
+    def test_object_is_not_accepted_as_a_component_name(self):
+        step = self.step(85, "NotifyEventRequest")
+        step.fix_value_list = [FixValue(name="component", value={"name": "Connector"})]
+        ScenarioSet(json_schemas=self.schemas).is_valid_fix_values(step)
+        self.assertFalse(step.fix_value_list)

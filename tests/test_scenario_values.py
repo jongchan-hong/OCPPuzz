@@ -34,7 +34,8 @@ class ScenarioValueTests(unittest.TestCase):
                     with self.subTest(message=step.message, path=fixed.name):
                         parent, field = fixed.name.split(".")[-2:]
                         self.assertEqual(container.get_value(parent, field), fixed.value)
-        self.assertEqual(len(paths), 13)
+        # Includes five component/variable names expanded from diagram labels.
+        self.assertEqual(len(paths), 18)
 
     def test_missing_and_unqualified_fixed_values(self):
         step = ScenarioDTO(message="TransactionEventRequest", caller="Charging Station", callee="CSMS")

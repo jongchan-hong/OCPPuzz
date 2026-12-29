@@ -2,8 +2,7 @@ from parser_modules.json.json_schema import JsonSchema
 from scenario_collector_modules.scenario_action_type import ScenarioActionType
 from dataset.scripts.message_direction_result import MessageDirectionResult, MessageDirection
 from parser_modules.parser import Parser
-from dto.scenario_collect_dto import ScenarioCollectDTO, ScenarioDTO, \
-    ConfigurationVariableDTO
+from dto.scenario_collect_dto import ConfigurationVariableDTO, FixValue, ScenarioCollectDTO, ScenarioDTO
 from typing import Optional, Dict
 from typing import List
 from test_controller_modules.test_project_controller.citrine_event_controller import CitrineEventController
@@ -13,6 +12,11 @@ class ScenarioSet(set):
     # Sequence diagrams use shorter labels than the corresponding message tables.
     FIELD_ALIASES = {
         "StatusNotificationRequest": {"status": "connectorStatus"},
+        "NotifyEventRequest": {
+            "component": "component.name",
+            "variable": "variable.name",
+            "value": "actualValue",
+        },
     }
 
     def __init__(self, *args, parser:Parser = None, json_schemas:Dict[str, JsonSchema] = None):
@@ -93,15 +97,31 @@ class ScenarioSet(set):
     def is_supported_csms_trigger(self, scenario:ScenarioDTO)->bool:
         return CitrineEventController.is_support_api(scenario.message)
 
+    def _scenario_fields(self, scenario):
+        aliases = self.FIELD_ALIASES.get(scenario.message, {})
+        fields = scenario.fix_value_list or []
+        explicit = {field.name for field in fields}
+        normalized = []
+        for field in fields:
+            target = aliases.get(field.name)
+            if target is None or not isinstance(field.value, str):
+                normalized.append(field)
+            elif target not in explicit:
+                normalized.append(field.model_copy(update={"name": target, "parent_name": None}))
+
+        if scenario.message == "NotifyEventRequest":
+            # H01.FR.20/23/24 specify Delta even where the drawing omits the trigger.
+            values = {field.name: field.value for field in normalized}
+            if (values.get("component.name") == "Connector" and values.get("variable.name") == "AvailabilityState"
+                    and values.get("actualValue") == "Reserved"
+                    and not {"trigger", "eventData.trigger"}.intersection(values)):
+                normalized.append(FixValue(name="trigger", value="Delta"))
+        return normalized
+
     def is_valid_fix_values(self, scenario:ScenarioDTO) -> bool:
         json_schema = self.json_schemas.get(scenario.message)
-
         valid_fix_values = []
-
-        aliases = self.FIELD_ALIASES.get(scenario.message, {})
-        for fix_value in scenario.fix_value_list or []:
-            if fix_value.name in aliases:
-                fix_value = fix_value.model_copy(update={"name": aliases[fix_value.name]})
+        for fix_value in self._scenario_fields(scenario):
             parent, field = fix_value.field_path()
             data = json_schema.get_data(field_name=field, parent_field_name=parent)
             if not data:

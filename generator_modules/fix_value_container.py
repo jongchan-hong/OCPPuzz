@@ -9,6 +9,9 @@ class FixValueContainer:
     def get_value(self, parent_key, field_name):
         return self.data.get((parent_key, field_name), None)
 
+    def has_fixed_child(self, parent_key, properties):
+        return any(self.get_value(parent_key, name) is not None for name in properties)
+
     def del_value(self, parent_key, field_name):
         self.data.pop((parent_key, field_name), None)
 

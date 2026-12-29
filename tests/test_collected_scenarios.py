@@ -286,3 +286,39 @@ class CollectedScenarios(unittest.TestCase):
         step.fix_value_list = [FixValue(name="component", value={"name": "Connector"})]
         ScenarioSet(json_schemas=self.schemas).is_valid_fix_values(step)
         self.assertFalse(step.fix_value_list)
+
+    def test_rfid_example_uses_the_uid_definition_instead_of_the_diagram_literal(self):
+        self.source(87, "id = AA12345, type = ISO14443")
+        self.source(439, "ISO14443", "4 or 7 bytes in hexadecimal representation")
+        step = self.step(23, "AuthorizeRequest")
+        self.assertEqual(step.fix_value_list[0].value, "AA12345")
+        token = self.generate(step)["idToken"]
+        self.assertEqual(token["type"], "ISO14443")
+        self.assertRegex(token["idToken"], r"^(?:[a-fA-F0-9]{8}|[a-fA-F0-9]{14})\Z")
+
+    def test_start_button_keeps_the_empty_token_and_accepted_response(self):
+        self.source(92, "C02.FR.01", "idToken.type = NoAuthorization", "idToken left empty (empty string)",
+                    "C02.FR.02", "IdTokenInfo.status set Accepted")
+        self.source(439, "NoAuthorization", "IdToken field SHALL be left empty")
+        choose = random.choice
+
+        def omit_optional_objects(values):
+            return True if values == [True, False] else choose(values)
+
+        with patch("random.choice", omit_optional_objects):
+            first = self.generate(self.step(24, "TransactionEventRequest"))
+            self.context.generate_message_entity_list.append(message("TransactionEventRequest", **first))
+            updated = self.generate(self.step(24, "TransactionEventRequest", 1))
+            response = self.generate(self.step(24, "TransactionEventResponse", 1))
+        self.assertEqual(updated["eventType"], "Updated")
+        self.assertIn("idToken", updated)
+        self.assertEqual(updated["idToken"]["type"], "NoAuthorization")
+        self.assertEqual(updated["idToken"]["idToken"], "")
+        self.assertEqual(response["idTokenInfo"]["status"], "Accepted")
+
+    def test_collected_pin_type_is_keycode(self):
+        self.source(96, "C04", "AuthorizeRequest", "IdTokenEnumType set to KeyCode")
+        step = self.step(26, "AuthorizeRequest")
+        result = self.generate(step)
+        self.assertEqual(step.get_fix_value_container().get_value("idToken", "type"), "KeyCode")
+        self.assertEqual(result["idToken"]["type"], "KeyCode")

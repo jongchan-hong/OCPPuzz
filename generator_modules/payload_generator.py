@@ -1345,7 +1345,11 @@ class PayloadGenerator(object):
             if required:
                 raise UncreatableValueException("Object is both required and forbidden")
             return PayloadGenerator.EMPTY_VALUE
-        if not required and not self.has_determine_value(property_value_generate_config.property_value):
+        prop = property_value_generate_config
+        has_fixed_child = self.fix_value_container and self.fix_value_container.has_fixed_child(
+            prop.property_key, prop.property_value["properties"]
+        )
+        if not required and not has_fixed_child and not self.has_determine_value(prop.property_value):
             if random.choice([True, False]):
                 return PayloadGenerator.EMPTY_VALUE
         return self.make_seed(

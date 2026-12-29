@@ -11,6 +11,8 @@ class ScenarioSet(set):
     PARTICIPANTS = ["CSMS", "Charging Station", "Local Controller"]
     # Sequence diagrams use shorter labels than the corresponding message tables.
     FIELD_ALIASES = {
+        "AuthorizeRequest": {"idTokenType": "idToken.type"},
+        "TransactionEventRequest": {"idTokenEnumType": "idToken.type"},
         "StatusNotificationRequest": {"status": "connectorStatus"},
         "NotifyEventRequest": {
             "component": "component.name",

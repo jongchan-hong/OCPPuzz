@@ -1,7 +1,7 @@
 from typing import List
 
 from storage.entity.generate_message_entity import GenerateMessageEntity
-import json
+
 
 class PayloadContext:
     def __init__(self, generate_message_entity_list:List[GenerateMessageEntity] = None):
@@ -21,27 +21,42 @@ class PayloadContext:
         self.force_trigger_reason = None
 
 
+    def _latest_payload(self, action):
+        for message in reversed(self.generate_message_entity_list):
+            if message.action == action:
+                return message.get_payload_dict() or {}
+        return {}
+
+    def _transaction_messages(self):
+        """Walk the current transaction newest first, stopping at its boundary."""
+        for message in reversed(self.generate_message_entity_list):
+            if message.action != "TransactionEventRequest":
+                yield message.action, None
+                continue
+            payload = message.get_payload_dict() or {}
+            event = payload.get("eventType")
+            if event == "Ended":
+                break
+            yield message.action, payload
+            if event == "Started":
+                break
+
+    def _transaction_events(self):
+        for action, payload in self._transaction_messages():
+            if action == "TransactionEventRequest":
+                yield payload
+
     def sent_public_key(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "TransactionEventRequest":
-                payload_dict = generate_message_entity.get_payload_dict()
-                if self.contains_public_key(payload_dict):
-                    return True
-        return False
+        return any(self.contains_public_key(event) for event in self._transaction_events())
+
     def set_force_trigger_reason(self, reason):
         self.force_trigger_reason = reason
 
     def get_started_id_token(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "TransactionEventRequest" :
-                try:
-                    payload = json.loads(generate_message_entity.payload)
-                    if "idToken" in payload and payload["idToken"] is not None and payload["eventType"] == "Started":
-                        return payload["idToken"]
-                except json.JSONDecodeError:
-                    continue
+        for event in self._transaction_events():
+            if event.get("eventType") == "Started":
+                return event.get("idToken") or False
         return False
-
 
     def contains_public_key(self, obj):
         if isinstance(obj, dict):
@@ -76,11 +91,12 @@ class PayloadContext:
         self.trigger_reason = payload.get("triggerReason")
 
     def get_trigger_reason(self, values):
-        if "ChargingStateChanged" in values and self.trigger_reason == "ChargingStateChanged":
-            return "ChargingStateChanged"
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action in values:
-                return generate_message_entity.action
+        if self.trigger_reason in values:
+            return self.trigger_reason
+        for message in reversed(self.generate_message_entity_list):
+            if message.action in values:
+                return message.action
+        return None
 
     def get_provided_in_id(self, message_name):
         sources = {message_name} if isinstance(message_name, str) else set(message_name)
@@ -96,38 +112,19 @@ class PayloadContext:
         return None
 
     def last_transaction_event_type(self):
-        for message in reversed(self.generate_message_entity_list):
-            if message.action == "TransactionEventRequest":
-                return message.get_payload_dict().get("eventType")
-        return None
+        return self._latest_payload("TransactionEventRequest").get("eventType")
 
     def is_stopped_by_request_stop_transaction_request(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "RequestStopTransactionRequest":
-                return True
-        return False
+        return self.get_stopped_by_message() == "RequestStopTransactionRequest"
 
     def certificate_type_provided_in_sign_request(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "SignCertificateRequest" :
-                try:
-                    payload = json.loads(generate_message_entity.payload)
-                    if "certificateType" in payload and payload["certificateType"] is not None:
-                        return True
-                except json.JSONDecodeError:
-                    continue
-        return False
+        return self._latest_payload("SignCertificateRequest").get("certificateType") is not None
 
     def get_saved_transaction_id(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "TransactionEventRequest":
-                try:
-                    payload = json.loads(generate_message_entity.payload)
-                    if "transactionInfo" in payload and payload["transactionInfo"] is not None:
-                        if "transactionId" in payload["transactionInfo"] and  payload["transactionInfo"]["transactionId"] is not None:
-                            return payload["transactionInfo"]["transactionId"]
-                except json.JSONDecodeError:
-                    continue
+        for event in self._transaction_events():
+            transaction_id = (event.get("transactionInfo") or {}).get("transactionId")
+            if transaction_id is not None:
+                return transaction_id
         return None
 
     def set_trigger_reason(self, trigger_reason):
@@ -140,16 +137,13 @@ class PayloadContext:
         return False
 
     def get_stopped_by_message(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action in ["RequestStopTransactionRequest", "ResetRequest"]:
-                return generate_message_entity.action
+        for action, _ in self._transaction_messages():
+            if action in ("RequestStopTransactionRequest", "ResetRequest"):
+                return action
         return None
 
     def is_first_transaction(self):
-        return not any(
-            e.action == "TransactionEventRequest"
-            for e in self.generate_message_entity_list
-        )
+        return next(self._transaction_events(), None) is None
 
     def set_force_event_type(self, event_type):
         self.force_event_type = event_type
@@ -166,61 +160,20 @@ class PayloadContext:
         self.required_id_token_constraint = True
 
     def firmware_update_ongoing(self):
-        ongoing = False
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "FirmwareStatusNotificationRequest":
-                ongoing = True
-                try:
-                    payload = json.loads(generate_message_entity.payload)
-                    if "status" in payload and payload["status"] is not None:
-                        if payload["status"] == "Installed":
-                            return False
-                except json.JSONDecodeError:
-                    continue
-        return ongoing
-
+        status = self._latest_payload("FirmwareStatusNotificationRequest").get("status")
+        return status in {
+            "Downloading", "DownloadScheduled", "DownloadPaused", "Downloaded",
+            "SignatureVerified", "Installing", "InstallRebooting", "InstallScheduled",
+        }
 
     def has_sent_public_key_before(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "TransactionEventRequest":
-                try:
-                    payload = json.loads(generate_message_entity.payload)
-                    if "meterValue" in payload and payload["meterValue"] is not None:
-                        for meter_value in payload["meterValue"]:
-                            if "sampledValue" in meter_value:
-                                for sampled_value in meter_value["sampledValue"]:
-                                    if "signedMeterValue" in sampled_value and sampled_value["signedMeterValue"] is not None:
-                                        if "publicKey" in sampled_value["signedMeterValue"] and sampled_value["signedMeterValue"]["publicKey"] is not None:
-                                            return "true"
-                except json.JSONDecodeError:
-                    continue
-        return "false"
+        return "true" if self.sent_public_key() else "false"
 
     def get_reservation_id(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "ReserveNowRequest":
-                try:
-                    payload = json.loads(generate_message_entity.payload)
-                    if "id" in payload and payload["id"] is not None:
-                        return payload["id"]
-                except json.JSONDecodeError:
-                    return None
-        return None
-
-
-
-
+        return self._latest_payload("ReserveNowRequest").get("id")
 
     def is_first_transaction_event_with_reservation_id(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "TransactionEventRequest":
-                try:
-                    payload = json.loads(generate_message_entity.payload)
-                    if "reservationId" in payload and payload["reservationId"] is not None:
-                        return False
-                except json.JSONDecodeError:
-                    continue
-        return True
+        return not any(event.get("reservationId") is not None for event in self._transaction_events())
 
     def is_first_transaction_event_after_ev_connection_equal_true(self, trigger_reason):
         if trigger_reason in self.ev_connection_trigger_reason_list:
@@ -228,17 +181,10 @@ class PayloadContext:
         return self.exist_ev_connection()
 
     def exist_ev_connection(self):
-        for generate_message_entity in self.generate_message_entity_list:
-            if generate_message_entity.action == "TransactionEventRequest":
-                try:
-                    payload = json.loads(generate_message_entity.payload)
-                    if "triggerReason" in payload and payload["triggerReason"] in self.ev_connection_trigger_reason_list:
-                        return False
-                    if "evse" in payload and payload["evse"] is not None:
-                        return False
-                except json.JSONDecodeError:
-                    continue
-        return True
+        return not any(
+            event.get("triggerReason") in self.ev_connection_trigger_reason_list or event.get("evse") is not None
+            for event in self._transaction_events()
+        )
 
     def is_first_transaction_event_after_authorization(self):
         for message in reversed(self.generate_message_entity_list):
@@ -249,17 +195,11 @@ class PayloadContext:
         return False
 
     def token_sent_since_authorization(self):
-        for message in reversed(self.generate_message_entity_list):
-            if message.action == "AuthorizeRequest":
+        for action, event in self._transaction_messages():
+            if action == "AuthorizeRequest":
                 return False
-            if message.action == "TransactionEventRequest":
-                event = message.get_payload_dict()
-                if event.get("eventType") == "Ended":
-                    return False
-                if event.get("idToken") is not None:
-                    return True
-                if event.get("eventType") == "Started":
-                    return False
+            if event is not None and event.get("idToken") is not None:
+                return True
         return False
 
 

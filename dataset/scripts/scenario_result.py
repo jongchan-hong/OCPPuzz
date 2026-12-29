@@ -1,7 +1,7 @@
 import json
 
 from dataset.paths import SCENARIOS
-from dto.scenario_collect_dto import ScenarioCollectDTO
+from ocppuzz.dto.scenario_collect_dto import ScenarioCollectDTO
 
 
 class ScenarioResult:

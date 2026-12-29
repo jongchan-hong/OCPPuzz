@@ -1,12 +1,12 @@
 from parser_modules.json.json_schema import get_json_schemas, JsonSchema, PropertyType, \
     get_description_and_properties_from_schemas
 from parser_modules.parser import Parser
-from constants.version_config import version201
-from storage.entity.rule_collect_detail_entity import RuleCollectDetailEntity
+from ocppuzz.constants.version_config import version201
+from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity
 import re
 print("Hello world!")
 
-from storage.entity.base_entity import session
+from ocppuzz.storage.entities.base_entity import session
 
 def constraint_report(rule_collect_id:int):
 

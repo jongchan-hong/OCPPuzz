@@ -1,7 +1,7 @@
 from typing import List, Optional
-from dto.gpt_retry_dto import GPTRetryDTO
-from dto.instruction_message_dto import InstructionMessageDTO
-from exception.gpt_exception import GPTException
+from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
+from ocppuzz.dto.instruction_message_dto import InstructionMessageDTO
+from ocppuzz.exceptions.gpt_exception import GPTException
 
 
 class InstructionConfig:

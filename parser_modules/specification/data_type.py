@@ -1,6 +1,6 @@
 
 from parser_modules.specification.table_markers import is_class_point, is_field_point
-from constants.parse_mode import ParseMode
+from ocppuzz.constants.parse_mode import ParseMode
 from parser_modules.specification.base_object import SpecificationObject
 
 

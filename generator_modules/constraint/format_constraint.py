@@ -1,4 +1,4 @@
-from constants.format import Format
+from ocppuzz.constants.format import Format
 
 
 class FormatConstraint():

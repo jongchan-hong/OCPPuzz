@@ -1,15 +1,15 @@
-from storage.entity.coverage_metric_entity import CoverageType, CoverageMetricEntity
+from ocppuzz.storage.entities.coverage_metric_entity import CoverageType, CoverageMetricEntity
 
-from storage.entity.coverage_info_entity import CoverageInfoEntity
-from storage.entity.base_entity import session
+from ocppuzz.storage.entities.coverage_info_entity import CoverageInfoEntity
+from ocppuzz.storage.entities.base_entity import session
 from sqlalchemy import and_, func
 import os
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 mpl.rcParams['pdf.fonttype'] = 42
 mpl.rcParams['ps.fonttype'] = 42
-from storage.loader.model_loader import ModelLoader
-loader = ModelLoader("storage.entity")
+from ocppuzz.storage.model_loader import ModelLoader
+loader = ModelLoader("ocppuzz.storage.entities")
 loader.load_models()
 random_coverage_info_target_id = 0
 random_coverage_info_last_id =0

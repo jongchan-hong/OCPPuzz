@@ -1,8 +1,8 @@
 from typing import Optional
-from dto.gpt_retry_dto import GPTRetryDTO
-from dto.instruction_message_dto import InstructionMessageDTO
+from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
+from ocppuzz.dto.instruction_message_dto import InstructionMessageDTO
 from llm_modules.instruction_configs.base import InstructionConfig
-from exception.gpt_exception import GPTException
+from ocppuzz.exceptions.gpt_exception import GPTException
 
 class MessageDirectionInstructionConfig(InstructionConfig):
     IMPOSSIBLE = "[IMPOSSIBLE]"

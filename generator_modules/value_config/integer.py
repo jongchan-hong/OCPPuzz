@@ -1,7 +1,7 @@
 import random
 import sys
 
-from exception.uncreatable_value_exception import UncreatableValueException
+from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
 from generator_modules.constraint.size_constraint import MinSizeConstraint, MaxSizeConstraint
 
 

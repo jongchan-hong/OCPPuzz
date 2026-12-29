@@ -1,18 +1,18 @@
 from typing import List, Optional
 
 from parser_modules.parser import Parser
-from dto.constraint_collect_dto import AdditionalPageRequest
-from dto.gpt_retry_dto import GPTRetryDTO
-from dto.instruction_message_dto import InstructionMessageDTO
-from storage.entity.attribute_entity import AttributeEntity
-from storage.entity.base_entity import session
-from storage.entity.rule_collect_entity import RuleCollectEntity
-from storage.entity.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
-from storage.entity.operator_entity import OperatorEntity
+from ocppuzz.dto.constraint_collect_dto import AdditionalPageRequest
+from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
+from ocppuzz.dto.instruction_message_dto import InstructionMessageDTO
+from ocppuzz.storage.entities.attribute_entity import AttributeEntity
+from ocppuzz.storage.entities.base_entity import session
+from ocppuzz.storage.entities.rule_collect_entity import RuleCollectEntity
+from ocppuzz.storage.entities.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
+from ocppuzz.storage.entities.operator_entity import OperatorEntity
 from llm_modules.instruction_configs.base import InstructionConfig
-from exception.gpt_exception import GPTException
+from ocppuzz.exceptions.gpt_exception import GPTException
 import json
-from dto.s3_upload_config_dto import S3UploadConfigDTO
+from ocppuzz.dto.s3_upload_config_dto import S3UploadConfigDTO
 
 
 class ConstraintInstructionConfig(InstructionConfig):

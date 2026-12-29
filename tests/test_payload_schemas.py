@@ -16,7 +16,7 @@ from cryptography.x509 import ocsp
 from jsonschema import Draft6Validator, FormatChecker
 from langcodes import Language
 
-from constants.version_config import version201
+from ocppuzz.constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from generator_modules.fix_value_container import FixValueContainer
 from generator_modules.generator import Generator

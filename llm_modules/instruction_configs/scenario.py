@@ -3,17 +3,17 @@ from typing import List, Optional
 from sqlalchemy import desc
 
 from parser_modules.parser import Parser
-from dto.constraint_collect_dto import AdditionalPageRequest
-from dto.gpt_retry_dto import GPTRetryDTO
-from dto.instruction_message_dto import InstructionMessageDTO
-from dto.scenario_page_dto import ScenarioPageDTO
-from storage.entity.base_entity import session
-from storage.entity.gpt_scenario_collect_log_entity import GPTScenarioCollectLogEntity
-from storage.entity.scenario_collect_entity import ScenarioCollectEntity
+from ocppuzz.dto.constraint_collect_dto import AdditionalPageRequest
+from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
+from ocppuzz.dto.instruction_message_dto import InstructionMessageDTO
+from ocppuzz.dto.scenario_page_dto import ScenarioPageDTO
+from ocppuzz.storage.entities.base_entity import session
+from ocppuzz.storage.entities.gpt_scenario_collect_log_entity import GPTScenarioCollectLogEntity
+from ocppuzz.storage.entities.scenario_collect_entity import ScenarioCollectEntity
 from llm_modules.instruction_configs.base import InstructionConfig
-from exception.gpt_exception import GPTException
+from ocppuzz.exceptions.gpt_exception import GPTException
 import textwrap
-from dto.s3_upload_config_dto import S3UploadConfigDTO
+from ocppuzz.dto.s3_upload_config_dto import S3UploadConfigDTO
 import json
 
 class ScenarioInstructionConfig(InstructionConfig):

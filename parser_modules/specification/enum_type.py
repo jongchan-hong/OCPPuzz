@@ -1,5 +1,5 @@
 from parser_modules.specification.table_markers import is_value_point
-from constants.parse_mode import ParseMode
+from ocppuzz.constants.parse_mode import ParseMode
 from typing import List
 
 class EnumMember:

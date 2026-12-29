@@ -1,6 +1,6 @@
 from enum import Enum, auto
 
-from dto.constraint_collect_dto import Constraint, Rule
+from ocppuzz.dto.constraint_collect_dto import Constraint, Rule
 
 class ConstraintEnum(Enum):
     MAX_LENGTH = auto()

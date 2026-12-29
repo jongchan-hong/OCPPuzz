@@ -3,33 +3,33 @@ from util.collector_config import required_setting
 from parser_modules.parser import Parser
 from parser_modules.json.json_schema import get_json_schemas, get_description_and_properties_from_schemas
 
-from constants.fail_cause import get_fail_cause
-from constants.version_config import version201, Config
-from dto.constraint_collect_dto import RuleExtractionResult, AdditionalPageRequest
-from storage.entity.base_entity import Base, session
-from storage.entity.rule_collect_detail_entity import RuleCollectDetailEntity
-from storage.entity.rule_collect_entity import RuleCollectEntity
-from storage.entity.rule_collect_fail_entity import RuleCollectFailEntity
-from storage.entity.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
+from ocppuzz.constants.fail_cause import get_fail_cause
+from ocppuzz.constants.version_config import version201, Config
+from ocppuzz.dto.constraint_collect_dto import RuleExtractionResult, AdditionalPageRequest
+from ocppuzz.storage.entities.base_entity import Base, session
+from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity
+from ocppuzz.storage.entities.rule_collect_entity import RuleCollectEntity
+from ocppuzz.storage.entities.rule_collect_fail_entity import RuleCollectFailEntity
+from ocppuzz.storage.entities.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
 from llm_modules.instruction_configs.constraint import ConstraintInstructionConfig
-from storage.db_engine import engine
+from ocppuzz.storage.db_engine import engine
 from typing import List, Optional
-from dto.gpt_retry_dto import GPTRetryDTO
+from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
 import json
 import logging
 from llm_modules.clients.gpt import GPTClient
 import queue
 import time
 import re
-from storage.loader.model_loader import ModelLoader
-from storage.s3 import get_s3_config
+from ocppuzz.storage.model_loader import ModelLoader
+from ocppuzz.storage.s3 import get_s3_config
 
 Base.metadata.create_all(engine)
 config:Config = version201
 json_schemas = get_json_schemas(config.json_schema_folder_path)
 parser = Parser(config)
 COLLECT_CNT = 1
-loader = ModelLoader("storage.entity")
+loader = ModelLoader("ocppuzz.storage.entities")
 loader.load_models()
 
 API_KEY = required_setting("OPENAI_API_KEY", secret=True)

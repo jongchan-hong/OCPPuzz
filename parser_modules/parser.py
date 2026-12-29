@@ -12,12 +12,12 @@ from parser_modules.appendices.standardized_units_of_measure_parser import Stand
 from parser_modules.appendices.standardized_variables_parser import StandardizedVariablesParser
 from parser_modules.appendices.standardized_components_parser import StandardizedComponentsParser
 from parser_modules.pages import Pages
-from dto.s3_upload_config_dto import S3UploadConfigDTO
+from ocppuzz.dto.s3_upload_config_dto import S3UploadConfigDTO
 from parser_modules.specification.data_type import get_data_types_from_pages
 from parser_modules.specification.enum_type import get_enumerations_from_pages
 from parser_modules.specification.message import get_message_from_pages
 from parser_modules.specification.primitive_data_types import get_primitive_data_types_from_pages
-from dto.scenario_page_dto import ScenarioPageDTO
+from ocppuzz.dto.scenario_page_dto import ScenarioPageDTO
 import base64
 import boto3
 from functools import singledispatchmethod

@@ -1,29 +1,29 @@
 from util.collector_config import required_setting
-from constants.fail_cause import FailCause, get_fail_cause
-from dto.gpt_retry_dto import GPTRetryDTO
-from dto.message_direction_dto import MessageDirectionDTO
-from storage.entity.base_entity import session, Base
-from storage.entity.message_direction_entity import MessageDirectionEntity
-from storage.db_engine import engine
-from storage.entity.gpt_message_direction_log_entity import GPTMessageDirectionLogEntity
-from storage.entity.message_direction_detail_entity import MessageDirectionDetailEntity
-from storage.entity.message_direction_fail_entity import MessageDirectionFailEntity
+from ocppuzz.constants.fail_cause import FailCause, get_fail_cause
+from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
+from ocppuzz.dto.message_direction_dto import MessageDirectionDTO
+from ocppuzz.storage.entities.base_entity import session, Base
+from ocppuzz.storage.entities.message_direction_entity import MessageDirectionEntity
+from ocppuzz.storage.db_engine import engine
+from ocppuzz.storage.entities.gpt_message_direction_log_entity import GPTMessageDirectionLogEntity
+from ocppuzz.storage.entities.message_direction_detail_entity import MessageDirectionDetailEntity
+from ocppuzz.storage.entities.message_direction_fail_entity import MessageDirectionFailEntity
 
-from exception.gpt_impossible_exception import GPTImpossibleException
-from exception.more_information_required_exception import MoreInformationRequiredException
-from exception.not_supported_reference_message_exception import NotSupportedReferenceMessageException
+from ocppuzz.exceptions.gpt_impossible_exception import GPTImpossibleException
+from ocppuzz.exceptions.more_information_required_exception import MoreInformationRequiredException
+from ocppuzz.exceptions.not_supported_reference_message_exception import NotSupportedReferenceMessageException
 from llm_modules.instruction_configs.message_direction import MessageDirectionInstructionConfig
 from llm_modules.clients.gpt import GPTClient
 from parser_modules.parser import Parser
-from constants.version_config import Config, version201
+from ocppuzz.constants.version_config import Config, version201
 from parser_modules.specification.message import Message
 from typing import List, Optional
 import json
 import logging
 import time
-from storage.loader.model_loader import ModelLoader
+from ocppuzz.storage.model_loader import ModelLoader
 
-loader = ModelLoader("storage.entity")
+loader = ModelLoader("ocppuzz.storage.entities")
 loader.load_models()
 
 API_KEY = required_setting("OPENAI_API_KEY", secret=True)

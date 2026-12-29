@@ -3,7 +3,7 @@ import json
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from constants.ocpp_version import OcppVersion
+from ocppuzz.constants.ocpp_version import OcppVersion
 from kafka_modules.command_message import KafkaCommandMessage, KafkaCommandEnum
 
 producer = KafkaProducer(

@@ -1,15 +1,15 @@
 
 
-from storage.entity.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
-from storage.entity.migrate_rule_collect_instruction_message_entity import MigrateRuleCollectInstructionMessageEntity
-from storage.entity.rule_collect_entity import RuleCollectEntity
-from storage.db_engine import engine
-from storage.loader.model_loader import ModelLoader
+from ocppuzz.storage.entities.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
+from ocppuzz.storage.entities.migrate_rule_collect_instruction_message_entity import MigrateRuleCollectInstructionMessageEntity
+from ocppuzz.storage.entities.rule_collect_entity import RuleCollectEntity
+from ocppuzz.storage.db_engine import engine
+from ocppuzz.storage.model_loader import ModelLoader
 
-loader = ModelLoader("storage.entity")
+loader = ModelLoader("ocppuzz.storage.entities")
 loader.load_models()
 
-from storage.entity.base_entity import session, Base
+from ocppuzz.storage.entities.base_entity import session, Base
 
 Base.metadata.create_all(engine)
 

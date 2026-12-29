@@ -9,9 +9,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from constants.version_config import version201
+from ocppuzz.constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
-from exception.uncreatable_value_exception import UncreatableValueException
+from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
 from generator_modules.fix_value_container import FixValueContainer
 from generator_modules.generator import Generator
 from generator_modules.payload_context import PayloadContext

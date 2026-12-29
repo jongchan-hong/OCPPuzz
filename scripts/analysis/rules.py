@@ -1,20 +1,20 @@
 from sqlalchemy import and_
 from parser_modules.json.json_schema import get_json_schemas
 from rule_collector_modules.rule_set import RuleSet
-from constants.version_config import version201, Config
+from ocppuzz.constants.version_config import version201, Config
 from parser_modules.parser import Parser
 from rule_collector_modules.constraint_definitions import ConstraintDefinitions
 from dataset.scripts.message_direction_result import MessageDirectionResult
-from storage.entity.base_entity import Base, session
-from storage.entity.rule_collect_detail_entity import RuleCollectDetailEntity
-from storage.entity.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
-from storage.db_engine import engine
+from ocppuzz.storage.entities.base_entity import Base, session
+from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity
+from ocppuzz.storage.entities.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
+from ocppuzz.storage.db_engine import engine
 import queue
 
-from storage.loader.model_loader import ModelLoader
-from constants.category_map import CONSTRAINT_CATEGORY_MAP
+from ocppuzz.storage.model_loader import ModelLoader
+from ocppuzz.constants.category_map import CONSTRAINT_CATEGORY_MAP
 
-loader = ModelLoader("storage.entity")
+loader = ModelLoader("ocppuzz.storage.entities")
 loader.load_models()
 Base.metadata.create_all(engine)
 config:Config = version201

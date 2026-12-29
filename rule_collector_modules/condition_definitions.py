@@ -1,6 +1,6 @@
 from enum import Enum, auto
 
-from dto.constraint_collect_dto import Condition, Rule
+from ocppuzz.dto.constraint_collect_dto import Condition, Rule
 
 
 class ConditionEnum(Enum):

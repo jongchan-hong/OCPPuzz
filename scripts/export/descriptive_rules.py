@@ -4,10 +4,10 @@ from dataset.paths import DESCRIPTIVE_RULES
 from sqlalchemy import and_
 from generator_modules.generator import rule_serializer
 from rule_collector_modules.rule_set import RuleSet
-from storage.entity.base_entity import Base, session
-from storage.entity.rule_collect_detail_entity import RuleCollectDetailEntity
-from storage.db_engine import engine
-from storage.loader.model_loader import ModelLoader
+from ocppuzz.storage.entities.base_entity import Base, session
+from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity
+from ocppuzz.storage.db_engine import engine
+from ocppuzz.storage.model_loader import ModelLoader
 
 
 class ExtractDescriptiveRule:
@@ -36,6 +36,6 @@ class ExtractDescriptiveRule:
 
 
 if __name__ == "__main__":
-    ModelLoader("storage.entity").load_models()
+    ModelLoader("ocppuzz.storage.entities").load_models()
     Base.metadata.create_all(engine)
     ExtractDescriptiveRule(rule_collect_id_list=list(range(164, 174))).run()

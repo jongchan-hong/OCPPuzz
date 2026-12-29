@@ -12,10 +12,10 @@ from unittest.mock import Mock, patch
 from jsonschema import Draft6Validator
 import pymupdf
 
-from constants.version_config import version201
+from ocppuzz.constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from dataset.scripts.scenario_result import ScenarioResult
-from dto.scenario_collect_dto import FixValue
+from ocppuzz.dto.scenario_collect_dto import FixValue
 from generator_modules.generator import Generator
 from generator_modules.manual_rule import get_manual_rule_list
 from generator_modules.payload_context import PayloadContext

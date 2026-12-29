@@ -1,11 +1,11 @@
-from storage.entity.gpt_scenario_collect_log_entity import GPTScenarioCollectLogEntity
-from storage.entity.migrate_scenario_collect_instruction_message_entity import MigrateScenarioCollectInstructionMessageEntity
-from storage.entity.scenario_collect_entity import ScenarioCollectEntity
-from storage.db_engine import engine
-from storage.loader.model_loader import ModelLoader
-loader = ModelLoader("storage.entity")
+from ocppuzz.storage.entities.gpt_scenario_collect_log_entity import GPTScenarioCollectLogEntity
+from ocppuzz.storage.entities.migrate_scenario_collect_instruction_message_entity import MigrateScenarioCollectInstructionMessageEntity
+from ocppuzz.storage.entities.scenario_collect_entity import ScenarioCollectEntity
+from ocppuzz.storage.db_engine import engine
+from ocppuzz.storage.model_loader import ModelLoader
+loader = ModelLoader("ocppuzz.storage.entities")
 loader.load_models()
-from storage.entity.base_entity import session, Base
+from ocppuzz.storage.entities.base_entity import session, Base
 
 Base.metadata.create_all(engine)
 

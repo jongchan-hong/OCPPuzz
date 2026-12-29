@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from openpyxl import load_workbook
 
-from dto.constraint_collect_dto import Cause, Constraint, Rule
+from ocppuzz.dto.constraint_collect_dto import Cause, Constraint, Rule
 from validator import AnalysisResult, Validator, main
 
 

@@ -2,7 +2,7 @@ import json
 from typing import Dict, List
 
 from dataset.paths import DESCRIPTIVE_RULES
-from dto.constraint_collect_dto import Rule
+from ocppuzz.dto.constraint_collect_dto import Rule
 
 
 class DescriptiveRuleResult:

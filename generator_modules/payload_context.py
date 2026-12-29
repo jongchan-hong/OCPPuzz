@@ -1,6 +1,6 @@
 from typing import List
 
-from storage.entity.generate_message_entity import GenerateMessageEntity
+from ocppuzz.storage.entities.generate_message_entity import GenerateMessageEntity
 
 
 class PayloadContext:

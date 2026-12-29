@@ -7,7 +7,7 @@ from langcodes.data_dicts import (
     TERRITORY_REPLACEMENTS,
     LANGUAGE_ALPHA3
 )
-from exception.uncreatable_value_exception import UncreatableValueException
+from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
 
 language_codes = [lang for lang in LANGUAGE_ALPHA3.keys() if len(lang) == 2]
 script_codes = sorted(ALL_SCRIPTS | set(DEFAULT_SCRIPTS.values()))

@@ -1,7 +1,7 @@
 from typing import List
 
-from dto.constraint_collect_dto import Condition, Constraint, Rule, Cause
-from constants.ocpp_version import OcppVersion
+from ocppuzz.dto.constraint_collect_dto import Condition, Constraint, Rule, Cause
+from ocppuzz.constants.ocpp_version import OcppVersion
 from util.signature.signature import CITRINE_ENCODING_METHOD
 
 

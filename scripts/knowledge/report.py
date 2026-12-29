@@ -1,14 +1,14 @@
-from storage.entity.llm_knowledge_collect_entity import LLMKnowledgeCollectEntity
+from ocppuzz.storage.entities.llm_knowledge_collect_entity import LLMKnowledgeCollectEntity
 from parser_modules.parser import Parser
-from constants.version_config import version201, Config
+from ocppuzz.constants.version_config import version201, Config
 
 from parser_modules.json.json_schema import get_json_schemas
 import matplotlib.pyplot as plt
 import numpy as np
 import json
-from storage.entity.base_entity import session
-from storage.loader.model_loader import ModelLoader
-loader = ModelLoader("storage.entity")
+from ocppuzz.storage.entities.base_entity import session
+from ocppuzz.storage.model_loader import ModelLoader
+loader = ModelLoader("ocppuzz.storage.entities")
 loader.load_models()
 
 llm_knowledge_collect_id_list = [17]

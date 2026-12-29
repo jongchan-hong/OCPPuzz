@@ -1,6 +1,6 @@
 from enum import Enum, auto
 
-from dto.scenario_collect_dto import ScenarioDTO
+from ocppuzz.dto.scenario_collect_dto import ScenarioDTO
 
 
 class ScenarioActionType(Enum):

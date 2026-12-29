@@ -28,3 +28,18 @@ class LayoutTests(unittest.TestCase):
                     self.assertEqual(Path(spec.origin).resolve(), path)
                     # Some jobs start DB queries at import time. Compile only.
                     compile(path.read_bytes(), str(path), "exec")
+
+    def test_shared_types_and_dynamic_database_imports_resolve(self):
+        from ocppuzz.constants.version_config import version201
+        from ocppuzz.dto.constraint_collect_dto import Rule
+        from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
+        from ocppuzz.storage.entities.base_entity import Base
+        from ocppuzz.storage.model_loader import ModelLoader
+        from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
+
+        self.assertEqual(version201.version.name, "version_201")
+        self.assertTrue(issubclass(UncreatableValueException, Exception))
+        rule = DescriptiveRuleResult().get_rule_list("PrimitiveDatatypes", "integer")[0]
+        self.assertIsInstance(rule, Rule)
+        ModelLoader("ocppuzz.storage.entities").load_models()
+        self.assertIn("generate_message", Base.metadata.tables)

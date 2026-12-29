@@ -1,4 +1,4 @@
-from constants.ocpp_version import OcppVersion
+from ocppuzz.constants.ocpp_version import OcppVersion
 
 class PrimitiveDataType:
     def __init__(self, data_type, description):

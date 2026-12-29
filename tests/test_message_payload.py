@@ -9,10 +9,10 @@ from unittest.mock import patch
 
 from jsonschema import Draft6Validator, FormatChecker
 
-from constants.version_config import version201
-from exception.uncreatable_value_exception import UncreatableValueException
+from ocppuzz.constants.version_config import version201
+from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
 from generator_modules.payload_context import PayloadContext
-from storage.entity.generate_message_entity import GenerateMessageEntity
+from ocppuzz.storage.entities.generate_message_entity import GenerateMessageEntity
 
 
 class MessagePayloadTests(unittest.TestCase):
@@ -22,7 +22,7 @@ class MessagePayloadTests(unittest.TestCase):
     def adjust(self, action, payload):
         entity = SimpleNamespace(action=action, payload=json.dumps(payload))
         entity.get_payload_dict = lambda: json.loads(entity.payload)
-        with patch("storage.entity.generate_message_entity.session") as session:
+        with patch("ocppuzz.storage.entities.generate_message_entity.session") as session:
             evse = GenerateMessageEntity.patch_payload(entity, self.context)
             session.commit.assert_called_once_with()
         result = json.loads(entity.payload)

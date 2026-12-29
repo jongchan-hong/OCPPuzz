@@ -4,8 +4,8 @@ import json
 import unittest
 from unittest.mock import patch
 
-from constants.ocpp_version import OcppVersion
-from dto.instruction_message_dto import InstructionMessageDTO
+from ocppuzz.constants.ocpp_version import OcppVersion
+from ocppuzz.dto.instruction_message_dto import InstructionMessageDTO
 from kafka_modules.command_message import KafkaCommandEnum, KafkaCommandMessage
 from llm_modules.clients.gpt import GPTClient
 from llm_modules.clients.ollama import OllamaClient

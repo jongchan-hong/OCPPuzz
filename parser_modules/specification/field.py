@@ -1,6 +1,6 @@
 from typing import List
 from parser_modules.specification.enum_type import EnumMember
-from dto.constraint_collect_dto import Rule, Cause
+from ocppuzz.dto.constraint_collect_dto import Rule, Cause
 import re
 
 class Field:

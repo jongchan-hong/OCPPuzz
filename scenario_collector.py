@@ -3,27 +3,27 @@ import traceback
 from util.collector_config import required_setting
 
 from parser_modules.json.json_schema import get_json_schemas, get_json_schema_text
-from constants.fail_cause import get_fail_cause
-from constants.version_config import version201, Config
+from ocppuzz.constants.fail_cause import get_fail_cause
+from ocppuzz.constants.version_config import version201, Config
 from dataset.scripts.message_direction_result import MessageDirectionResult
-from dto.constraint_collect_dto import AdditionalPageRequest
-from dto.scenario_collect_dto import ScenarioCollectResult
-from dto.scenario_page_dto import ScenarioPageDTO
+from ocppuzz.dto.constraint_collect_dto import AdditionalPageRequest
+from ocppuzz.dto.scenario_collect_dto import ScenarioCollectResult
+from ocppuzz.dto.scenario_page_dto import ScenarioPageDTO
 from parser_modules.parser import Parser
-from storage.entity.base_entity import session, Base
-from storage.entity.gpt_scenario_collect_log_entity import GPTScenarioCollectLogEntity
-from storage.entity.scenario_collect_detail_entity import ScenarioCollectDetailEntity
-from storage.entity.scenario_collect_entity import ScenarioCollectEntity
-from storage.entity.scenario_collect_fail_entity import ScenarioCollectFailEntity
+from ocppuzz.storage.entities.base_entity import session, Base
+from ocppuzz.storage.entities.gpt_scenario_collect_log_entity import GPTScenarioCollectLogEntity
+from ocppuzz.storage.entities.scenario_collect_detail_entity import ScenarioCollectDetailEntity
+from ocppuzz.storage.entities.scenario_collect_entity import ScenarioCollectEntity
+from ocppuzz.storage.entities.scenario_collect_fail_entity import ScenarioCollectFailEntity
 
 from llm_modules.instruction_configs.scenario import ScenarioInstructionConfig
-from storage.db_engine import engine
+from ocppuzz.storage.db_engine import engine
 from typing import List, Optional
-from dto.gpt_retry_dto import GPTRetryDTO
+from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
 import json
 from llm_modules.clients.gpt import GPTClient
-from storage.loader.model_loader import ModelLoader
-from storage.s3 import get_s3_config
+from ocppuzz.storage.model_loader import ModelLoader
+from ocppuzz.storage.s3 import get_s3_config
 
 COLLECT_CNT = 1
 RETRY_MAX_CNT = 10
@@ -33,7 +33,7 @@ API_KEY = required_setting("OPENAI_API_KEY", secret=True)
 
 
 s3_config = get_s3_config()
-loader = ModelLoader("storage.entity")
+loader = ModelLoader("ocppuzz.storage.entities")
 loader.load_models()
 Base.metadata.create_all(engine)
 config:Config = version201

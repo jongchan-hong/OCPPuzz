@@ -3,19 +3,19 @@ from datetime import datetime
 from typing import Optional
 import json
 from sqlalchemy import desc, func
-from dto.call import Call
-from dto.coverage_info_dto import CoverageInfoDTO
-from dto.total_coverage_dto import TotalCoverageDTO
-from storage.entity.base_entity import get_session
+from ocppuzz.dto.call import Call
+from ocppuzz.dto.coverage_info_dto import CoverageInfoDTO
+from ocppuzz.dto.total_coverage_dto import TotalCoverageDTO
+from ocppuzz.storage.entities.base_entity import get_session
 from sqlalchemy import text
 import asyncio
-from storage.entity.coverage_info_entity import CoverageInfoEntity
-from storage.entity.generate_message_entity import GenerateMessageEntity
-from storage.entity.send_trigger_entity import SendTriggerEntity
-from storage.entity.test_coverage_entity import TestCoverageEntity
-from storage.entity.test_execution_entity import TestExecutionEntity
+from ocppuzz.storage.entities.coverage_info_entity import CoverageInfoEntity
+from ocppuzz.storage.entities.generate_message_entity import GenerateMessageEntity
+from ocppuzz.storage.entities.send_trigger_entity import SendTriggerEntity
+from ocppuzz.storage.entities.test_coverage_entity import TestCoverageEntity
+from ocppuzz.storage.entities.test_execution_entity import TestExecutionEntity
 import websocket
-from constants.controller_status import ControllerStatus
+from ocppuzz.constants.controller_status import ControllerStatus
 import threading
 import platform
 import subprocess
@@ -23,10 +23,10 @@ import traceback
 import time
 import base64
 import uuid
-from storage.entity.variable_entity import VariableEntity
+from ocppuzz.storage.entities.variable_entity import VariableEntity
 from xml.etree import ElementTree as ET
 from sqlalchemy.orm import sessionmaker
-from storage.db_engine import engine
+from ocppuzz.storage.db_engine import engine
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 class ProjectEventController(ABC):

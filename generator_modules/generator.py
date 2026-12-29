@@ -7,16 +7,16 @@ from generator_modules.payload_generator import PayloadGenerator
 from parser_modules.json.json_schema import JsonSchema
 from parser_modules.parser import Parser
 from rule_collector_modules.rule_set import RuleSet
-from constants.version_config import Config
+from ocppuzz.constants.version_config import Config
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
-from storage.entity.generate_entity import GenerateEntity
-from storage.entity.generate_message_entity import GenerateMessageEntity
-from storage.entity.generate_message_fail_entity import GenerateMessageFailEntity
-from storage.entity.generate_rule_combination_entity import GenerateRuleCombinationEntity
-from storage.entity.generate_rule_entity import GenerateRuleEntity
-from storage.entity.test_entity import TestEntity
-from exception.insufficient_data_exception import InsufficientDataException
-from exception.uncreatable_value_exception import UncreatableValueException
+from ocppuzz.storage.entities.generate_entity import GenerateEntity
+from ocppuzz.storage.entities.generate_message_entity import GenerateMessageEntity
+from ocppuzz.storage.entities.generate_message_fail_entity import GenerateMessageFailEntity
+from ocppuzz.storage.entities.generate_rule_combination_entity import GenerateRuleCombinationEntity
+from ocppuzz.storage.entities.generate_rule_entity import GenerateRuleEntity
+from ocppuzz.storage.entities.test_entity import TestEntity
+from ocppuzz.exceptions.insufficient_data_exception import InsufficientDataException
+from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
 
 from generator_modules.manual_rule import ManualRule, get_manual_rule_list
 

@@ -7,20 +7,20 @@ from sqlalchemy import desc, func
 from datetime import datetime
 import subprocess
 import json
-from dto.coverage_info_dto import CoverageInfoDTO
-from dto.total_coverage_dto import TotalCoverageDTO
-from storage.entity.citrine.evse_entity import EvseEntity
-from storage.entity.citrine.id_token_entity import IdTokenEntity, AuthorizationEntity
+from ocppuzz.dto.coverage_info_dto import CoverageInfoDTO
+from ocppuzz.dto.total_coverage_dto import TotalCoverageDTO
+from ocppuzz.storage.entities.citrine.evse_entity import EvseEntity
+from ocppuzz.storage.entities.citrine.id_token_entity import IdTokenEntity, AuthorizationEntity
 from sqlalchemy import and_
 import docker
 import time
 import requests
 
-from storage.entity.variable_entity import VariableEntity
+from ocppuzz.storage.entities.variable_entity import VariableEntity
 from generator_modules.format.rfc_3339 import RFC3339
 from test_controller_modules.test_project_controller.project_event_controller import ProjectEventController
-from storage.db_engine import engine
-from storage.entity.base_entity import get_session
+from ocppuzz.storage.db_engine import engine
+from ocppuzz.storage.entities.base_entity import get_session
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 class CitrineEventController(ProjectEventController):

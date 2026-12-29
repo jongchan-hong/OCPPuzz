@@ -2,7 +2,7 @@ from parser_modules.json.json_schema import JsonSchema
 from scenario_collector_modules.scenario_action_type import ScenarioActionType
 from dataset.scripts.message_direction_result import MessageDirectionResult, MessageDirection
 from parser_modules.parser import Parser
-from dto.scenario_collect_dto import ConfigurationVariableDTO, FixValue, ScenarioCollectDTO, ScenarioDTO
+from ocppuzz.dto.scenario_collect_dto import ConfigurationVariableDTO, FixValue, ScenarioCollectDTO, ScenarioDTO
 from typing import Optional, Dict
 from typing import List
 from test_controller_modules.test_project_controller.citrine_event_controller import CitrineEventController

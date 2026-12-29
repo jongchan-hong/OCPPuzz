@@ -1,30 +1,30 @@
 from rule_collector_modules.condition_definitions import ConditionDefinitions, ConditionEnum
 from rule_collector_modules.constraint_definitions import ConstraintDefinitions, ConstraintEnum
-from dto.scenario_action_dto import ScenarioActionDTO
+from ocppuzz.dto.scenario_action_dto import ScenarioActionDTO
 from generator_modules.payload_context import PayloadContext
 from scenario_collector_modules.scenario_action_type import ScenarioActionType
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from dataset.scripts.message_direction_result import MessageDirectionResult
 from dataset.scripts.scenario_result import ScenarioResult
-from dto.scenario_collect_dto import ScenarioCollectDTO
-from storage.entity.generate_message_entity import GenerateMessageEntity
-from storage.entity.scenario_test_detail_entity import ScenarioTestDetailEntity
-from storage.entity.scenario_test_detail_set_entity import ScenarioTestDetailSetEntity
-from storage.entity.scenario_test_entity import ScenarioTestEntity
-from storage.entity.test_entity import TestEntity
-from storage.entity.test_execution_entity import TestExecutionEntity
+from ocppuzz.dto.scenario_collect_dto import ScenarioCollectDTO
+from ocppuzz.storage.entities.generate_message_entity import GenerateMessageEntity
+from ocppuzz.storage.entities.scenario_test_detail_entity import ScenarioTestDetailEntity
+from ocppuzz.storage.entities.scenario_test_detail_set_entity import ScenarioTestDetailSetEntity
+from ocppuzz.storage.entities.scenario_test_entity import ScenarioTestEntity
+from ocppuzz.storage.entities.test_entity import TestEntity
+from ocppuzz.storage.entities.test_execution_entity import TestExecutionEntity
 from kafka_modules.command_message import KafkaCommandMessage, KafkaCommandEnum
 
 import traceback
 from generator_modules.fix_value_container import FixValueContainer
 from generator_modules.generator import Generator
 import random
-from storage.db_engine import engine
+from ocppuzz.storage.db_engine import engine
 from test_controller_modules.test_project_controller.maeve_csms_event_controller import MaeveCsmsEventController
 from test_controller_modules.test_project_controller.ocpp_core_event_controller import OCPPCoreEventController
 from test_controller_modules.test_project_controller.ocpp_go_event_controller import OCPPGoEventController
 from test_controller_modules.test_project_controller.citrine_event_controller import CitrineEventController
-from storage.entity.base_entity import Base
+from ocppuzz.storage.entities.base_entity import Base
 from sqlalchemy.orm import sessionmaker
 
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)

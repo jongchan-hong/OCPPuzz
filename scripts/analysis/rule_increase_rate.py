@@ -2,15 +2,15 @@ from sqlalchemy import and_
 
 from parser_modules.parser import Parser
 from rule_collector_modules.rule_set import RuleSet
-from constants.version_config import version201
-from storage.entity.base_entity import Base, session
-from storage.entity.rule_collect_detail_entity import RuleCollectDetailEntity
-from storage.db_engine import engine
+from ocppuzz.constants.version_config import version201
+from ocppuzz.storage.entities.base_entity import Base, session
+from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity
+from ocppuzz.storage.db_engine import engine
 
 from collections import defaultdict
-from storage.loader.model_loader import ModelLoader
+from ocppuzz.storage.model_loader import ModelLoader
 import matplotlib.pyplot as plt
-loader = ModelLoader("storage.entity")
+loader = ModelLoader("ocppuzz.storage.entities")
 loader.load_models()
 
 config = version201

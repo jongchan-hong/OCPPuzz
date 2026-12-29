@@ -6,9 +6,9 @@ from pathlib import Path
 from deepdiff import DeepDiff
 
 from rule_collector_modules.rule_set import RuleSet
-from dto.constraint_collect_dto import Rule, Cause
-from storage.entity.base_entity import session
-from storage.entity.rule_collect_detail_entity import RuleCollectDetailEntity
+from ocppuzz.dto.constraint_collect_dto import Rule, Cause
+from ocppuzz.storage.entities.base_entity import session
+from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity
 
 class EnumType(BaseModel):
     description: Optional[str] = None

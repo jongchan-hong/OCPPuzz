@@ -4,9 +4,9 @@ from pathlib import Path
 from types import SimpleNamespace
 import unittest
 
-from constants.version_config import version201
+from ocppuzz.constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
-from dto.constraint_collect_dto import Rule
+from ocppuzz.dto.constraint_collect_dto import Rule
 from generator_modules.generator import Generator
 from parser_modules.json.json_schema import JsonSchema
 from parser_modules.specification.field import Field

@@ -1,9 +1,9 @@
 import random
 from typing import Optional
 
-from constants.charset import Charset
-from constants.format import Format
-from exception.uncreatable_value_exception import UncreatableValueException
+from ocppuzz.constants.charset import Charset
+from ocppuzz.constants.format import Format
+from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
 from generator_modules.constraint.format_constraint import FormatConstraint
 from generator_modules.constraint.length_constraint import MinLengthConstraint, MaxLengthConstraint
 from generator_modules.constraint.population_constraint import PopulationConstraint

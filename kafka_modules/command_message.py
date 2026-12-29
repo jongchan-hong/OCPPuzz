@@ -2,7 +2,7 @@ import json
 from dataclasses import dataclass
 from enum import Enum
 
-from constants.ocpp_version import OcppVersion
+from ocppuzz.constants.ocpp_version import OcppVersion
 
 
 class KafkaCommandEnum(Enum):

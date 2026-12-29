@@ -1,7 +1,7 @@
 from enum import Enum, auto
 
-from constants.ocpp_version import OcppVersion
-from constants.parse_mode import ParseMode
+from ocppuzz.constants.ocpp_version import OcppVersion
+from ocppuzz.constants.parse_mode import ParseMode
 from ordered_set import OrderedSet
 
 class Variable():

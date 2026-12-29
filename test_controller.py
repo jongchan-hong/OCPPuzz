@@ -1,15 +1,15 @@
 from typing import Dict
 from parser_modules.parser import Parser
-from constants.version_config import version201
+from ocppuzz.constants.version_config import version201
 from kafka_modules.command_listener import KafkaCommandListener
 from parser_modules.json.json_schema import get_json_schemas, JsonSchema
 import asyncio
 from test_controller_modules.test_controller_manager import TestControllerManager
-from storage.loader.model_loader import ModelLoader
+from ocppuzz.storage.model_loader import ModelLoader
 
 
 async def main():
-    ModelLoader("storage.entity").load_models()
+    ModelLoader("ocppuzz.storage.entities").load_models()
     print("[Test Controller] Main init")
     print("[Test Controller] Parse Start")
     config = version201

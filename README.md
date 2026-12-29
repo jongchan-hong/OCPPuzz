@@ -120,7 +120,7 @@ The validator prints mismatch tables and writes Excel reports under `results/<ti
 | [`rule_collector_modules/`](rule_collector_modules/), [`scenario_collector_modules/`](scenario_collector_modules/) | Rule and scenario collection |
 | [`generator_modules/`](generator_modules/), [`test_controller_modules/`](test_controller_modules/) | Message generation and local controllers |
 | [`command/`](command/), [`kafka_modules/`](kafka_modules/) | Kafka commands and listener |
-| [`storage/`](storage/), [`dto/`](dto/), [`constants/`](constants/) | Database models, data transfer objects and shared constants |
+| [`ocppuzz/storage/`](ocppuzz/storage/), [`ocppuzz/dto/`](ocppuzz/dto/), [`ocppuzz/constants/`](ocppuzz/constants/) | Database models, data transfer objects and shared constants |
 | [`scripts/`](scripts/), [`validator_modules/`](validator_modules/), [`validator.py`](validator.py) | Analysis, maintenance, validation statistics and Excel reports |
 
 ## Data structure

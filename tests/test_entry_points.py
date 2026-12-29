@@ -10,10 +10,10 @@ from unittest.mock import AsyncMock, patch
 
 from sqlalchemy.orm import configure_mappers
 
-from constants.version_config import version160, version201, version210
-from storage.entity.base_entity import Base
-from storage.entity.generate_message_entity import GenerateMessageEntity
-from storage.loader.model_loader import ModelLoader
+from ocppuzz.constants.version_config import version160, version201, version210
+from ocppuzz.storage.entities.base_entity import Base
+from ocppuzz.storage.entities.generate_message_entity import GenerateMessageEntity
+from ocppuzz.storage.model_loader import ModelLoader
 import test_controller
 import validator
 
@@ -39,7 +39,7 @@ class EntryPointTests(unittest.TestCase):
                 client.flush.assert_called_once_with()
 
     def test_dynamic_models_share_one_registry(self):
-        loader = ModelLoader("storage.entity")
+        loader = ModelLoader("ocppuzz.storage.entities")
         loader.load_models()
         loader.load_models()
         configure_mappers()

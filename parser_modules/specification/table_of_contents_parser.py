@@ -2,7 +2,7 @@ from typing import List
 
 from pdfplumber.page import Page
 
-from dto.constraint_collect_dto import PageRange
+from ocppuzz.dto.constraint_collect_dto import PageRange
 from parser_modules.appendices.standardized_measure import StandardizedMeasure
 from typing import List, Dict, Optional
 from pdfplumber.page import Page

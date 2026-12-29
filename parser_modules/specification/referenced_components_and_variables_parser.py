@@ -4,7 +4,7 @@ import json
 from ordered_set import OrderedSet
 from pdfplumber.page import Page
 
-from dto.scenario_collect_dto import ConfigurationVariableDTO
+from ocppuzz.dto.scenario_collect_dto import ConfigurationVariableDTO
 from parser_modules.specification.referenced_variable import ReferencedVariable
 from parser_modules.specification.referenced_variable_value import ReferencedVariableValue
 

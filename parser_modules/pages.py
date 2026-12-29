@@ -1,9 +1,9 @@
 import pdfplumber
-from constants.parse_type import ParseType
+from ocppuzz.constants.parse_type import ParseType
 import yaml
 import re
 
-from dto.scenario_page_dto import ScenarioPageDTO
+from ocppuzz.dto.scenario_page_dto import ScenarioPageDTO
 
 
 class Pages:

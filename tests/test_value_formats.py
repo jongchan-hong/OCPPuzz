@@ -5,7 +5,7 @@ from unittest.mock import patch
 from cryptography import x509
 from langcodes import Language
 
-from exception.uncreatable_value_exception import UncreatableValueException
+from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
 from generator_modules.format.html import HTML
 from generator_modules.format.rfc_2986 import RFC2986
 from generator_modules.format.rfc_3339 import RFC3339

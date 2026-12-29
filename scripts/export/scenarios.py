@@ -1,15 +1,15 @@
 from parser_modules.json.json_schema import get_json_schemas
-from constants.version_config import version201
+from ocppuzz.constants.version_config import version201
 from parser_modules.parser import Parser
-from storage.entity.scenario_collect_detail_entity import ScenarioCollectDetailEntity
-from storage.loader.model_loader import ModelLoader
+from ocppuzz.storage.entities.scenario_collect_detail_entity import ScenarioCollectDetailEntity
+from ocppuzz.storage.model_loader import ModelLoader
 from dataset.paths import SCENARIOS
-from storage.entity.base_entity import session
+from ocppuzz.storage.entities.base_entity import session
 from scenario_collector_modules.scenario_set import ScenarioSet
 
 
 def main():
-    ModelLoader("storage.entity").load_models()
+    ModelLoader("ocppuzz.storage.entities").load_models()
     scenario_collect_id_list = list(range(153, 156))
     config = version201
     json_schemas = get_json_schemas(config.json_schema_folder_path)

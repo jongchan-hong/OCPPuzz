@@ -14,11 +14,11 @@ from unittest.mock import Mock, patch
 from cryptography import x509
 from cryptography.x509 import ocsp
 
-from constants.version_config import version201
+from ocppuzz.constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
-from dto.constraint_collect_dto import Condition, Constraint, Rule
-from exception.insufficient_data_exception import InsufficientDataException
-from exception.uncreatable_value_exception import UncreatableValueException
+from ocppuzz.dto.constraint_collect_dto import Condition, Constraint, Rule
+from ocppuzz.exceptions.insufficient_data_exception import InsufficientDataException
+from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
 from generator_modules.fix_value_container import FixValueContainer
 from generator_modules.payload_context import PayloadContext
 from generator_modules.payload_generator import PayloadGenerator

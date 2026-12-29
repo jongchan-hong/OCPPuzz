@@ -1,7 +1,7 @@
 from typing import Optional
 
-from dto.coverage_info_dto import CoverageInfoDTO
-from dto.total_coverage_dto import TotalCoverageDTO
+from ocppuzz.dto.coverage_info_dto import CoverageInfoDTO
+from ocppuzz.dto.total_coverage_dto import TotalCoverageDTO
 from test_controller_modules.test_project_controller.project_event_controller import ProjectEventController
 import requests
 from sqlalchemy import create_engine

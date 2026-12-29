@@ -10,7 +10,7 @@ from unittest.mock import patch
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from dataset.scripts.message_direction_result import MessageDirectionResult
 from dataset.scripts.scenario_result import ScenarioResult
-from storage.s3 import get_s3_config
+from ocppuzz.storage.s3 import get_s3_config
 from util.collector_config import required_setting
 
 

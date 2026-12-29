@@ -3,8 +3,8 @@
 from dataclasses import dataclass
 import json
 
-from constants.category_map import CONSTRAINT_CATEGORY_MAP
-from constants.error_code import ErrorCode
+from ocppuzz.constants.category_map import CONSTRAINT_CATEGORY_MAP
+from ocppuzz.constants.error_code import ErrorCode
 from dataset.scripts.message_direction_result import MessageDirectionResult
 from rule_collector_modules.constraint_definitions import ConstraintDefinitions
 from validator_modules.report import write_reports
@@ -119,11 +119,11 @@ class Validator:
     def get_generate_message_entity_list(self, test_id_list):
         from sqlalchemy.orm import selectinload
 
-        from storage.entity.base_entity import session
-        from storage.entity.generate_message_entity import GenerateMessageEntity
-        from storage.loader.model_loader import ModelLoader
+        from ocppuzz.storage.entities.base_entity import session
+        from ocppuzz.storage.entities.generate_message_entity import GenerateMessageEntity
+        from ocppuzz.storage.model_loader import ModelLoader
 
-        ModelLoader("storage.entity").load_models()
+        ModelLoader("ocppuzz.storage.entities").load_models()
         actions = MessageDirectionResult().get_random_test_message_list()
         return (
             session.query(GenerateMessageEntity)

@@ -1,7 +1,7 @@
 
 from parser_modules.specification.table_markers import is_class_point
-from constants.ocpp_version import OcppVersion
-from constants.parse_mode import ParseMode
+from ocppuzz.constants.ocpp_version import OcppVersion
+from ocppuzz.constants.parse_mode import ParseMode
 from parser_modules.specification.base_object import SpecificationObject
 from parser_modules.specification.pattern import level_2_pattern
 

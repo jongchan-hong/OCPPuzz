@@ -1,6 +1,6 @@
 import pdfplumber
 
-from constants.appendices_parse_type import AppendicesParseType
+from ocppuzz.constants.appendices_parse_type import AppendicesParseType
 import re
 class AppendicesPages:
     def __init__(self, config, yaml_config):

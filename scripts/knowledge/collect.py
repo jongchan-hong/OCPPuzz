@@ -1,22 +1,22 @@
-from storage.entity.llm_knowledge_collect_detail_entity import LLMKnowledgeCollectDetailEntity
-from storage.entity.llm_knowledge_collect_entity import LLMKnowledgeCollectEntity
-from storage.entity.llm_knowledge_collect_fail_entity import LLMKnowledgeCollectFailEntity
-from storage.entity.llm_knowledge_collect_log_entity import LLMKnowledgeCollectLogEntity
+from ocppuzz.storage.entities.llm_knowledge_collect_detail_entity import LLMKnowledgeCollectDetailEntity
+from ocppuzz.storage.entities.llm_knowledge_collect_entity import LLMKnowledgeCollectEntity
+from ocppuzz.storage.entities.llm_knowledge_collect_fail_entity import LLMKnowledgeCollectFailEntity
+from ocppuzz.storage.entities.llm_knowledge_collect_log_entity import LLMKnowledgeCollectLogEntity
 from llm_modules.instruction_configs.knowledge import KnowledgeInstructionConfig
 from parser_modules.parser import Parser
-from constants.fail_cause import get_fail_cause
-from constants.version_config import version201, Config
+from ocppuzz.constants.fail_cause import get_fail_cause
+from ocppuzz.constants.version_config import version201, Config
 
 from typing import Optional
-from dto.gpt_retry_dto import GPTRetryDTO
+from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
 from parser_modules.json.json_schema import get_json_schemas
 import traceback
 
 import json
 from llm_modules.clients.gpt import GPTClient
 from dotenv import load_dotenv
-from storage.entity.base_entity import Base, session
-from storage.db_engine import engine
+from ocppuzz.storage.entities.base_entity import Base, session
+from ocppuzz.storage.db_engine import engine
 from llm_modules.clients.base import LLMClient
 from llm_modules.clients.ollama import OllamaClient
 import os

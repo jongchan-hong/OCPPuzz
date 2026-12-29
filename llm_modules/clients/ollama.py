@@ -1,6 +1,6 @@
 import requests
 
-from dto.gpt_run_result_dto import MessageDTO
+from ocppuzz.dto.gpt_run_result_dto import MessageDTO
 from llm_modules.clients.base import LLMClient
 from llm_modules.instruction_configs.base import InstructionConfig
 

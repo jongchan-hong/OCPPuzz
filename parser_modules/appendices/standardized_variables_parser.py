@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from pdfplumber.page import Page
 
-from dto.scenario_collect_dto import ConfigurationVariableDTO
+from ocppuzz.dto.scenario_collect_dto import ConfigurationVariableDTO
 from parser_modules.appendices.standardized_variable import StandardizedVariable
 
 class StandardizedVariablesParser:

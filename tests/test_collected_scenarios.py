@@ -149,3 +149,53 @@ class CollectedScenarios(unittest.TestCase):
         ])
         result = self.generate(self.step(28, "TransactionEventRequest", 1))
         self.assertEqual(result["seqNo"], 37)
+
+    def test_first_part_is_zero_for_each_collected_report(self):
+        cases = [
+            (16, "NotifyReportRequest", "GetBaseReportRequest", 68, "B07.FR.10"),
+            (17, "NotifyReportRequest", "GetReportRequest", 71, "B08.FR.14"),
+            (130, "NotifyMonitoringReportRequest", "GetMonitoringReportRequest", 339, "N02.FR.09"),
+            (137, "NotifyCustomerInformationRequest", "CustomerInformationRequest", 388, "1.34.1."),
+            (138, "NotifyCustomerInformationRequest", "CustomerInformationRequest", 388, "1.34.1."),
+        ]
+        for number, action, request, page, section in cases:
+            with self.subTest(scenario=number, action=action):
+                first = "First message starts at 0" if page == 388 else "have a seqNo with value 0"
+                self.source(page, section, action, first)
+                self.assertTrue(any(c.sentence == "First message starts at 0."
+                                    for r in self.dataset.get_rule_list(action, "seqNo") for c in r.causes))
+                self.context = PayloadContext([message(self.step(number, request).message, requestId=0)])
+                result = self.generate(self.step(number, action))
+                self.assertEqual((result["requestId"], result["seqNo"]), (0, 0))
+
+    def test_notification_sequence_resets_when_a_report_is_complete(self):
+        self.source(347, "N07.FR.07", "first NotifyEventRequest sent for this event to 0")
+        self.source(349, "N08.FR.04", "set seqNo to 0")
+        self.source(390, "NotifyEventRequest", "First message starts at 0")
+        for number in (81, 85, 89, 91, 133, 135, 136):
+            for previous, expected in (({}, 0), ({"tbc": False}, 0), ({"tbc": True}, 8)):
+                with self.subTest(scenario=number, previous=previous):
+                    self.context = PayloadContext([
+                        message("NotifyEventRequest", seqNo=7, **previous),
+                        message("NotifyEventResponse"),
+                    ])
+                    result = self.generate(self.step(number, "NotifyEventRequest"))
+                    self.assertEqual(result["seqNo"], expected)
+
+    def test_multi_part_report_sequence_is_scoped_to_request(self):
+        for number, request, action in (
+            (17, "GetReportRequest", "NotifyReportRequest"),
+            (130, "GetMonitoringReportRequest", "NotifyMonitoringReportRequest"),
+            (137, "CustomerInformationRequest", "NotifyCustomerInformationRequest"),
+        ):
+            for new_request in (False, True):
+                with self.subTest(scenario=number, new_request=new_request):
+                    self.context = PayloadContext([
+                        message(request, requestId=12),
+                        message(action, seqNo=2, tbc=True, requestId=12),
+                        message(action, seqNo=8, tbc=True, requestId=42),
+                    ])
+                    if new_request:
+                        self.context.generate_message_entity_list.append(message(request, requestId=12))
+                    result = self.generate(self.step(number, action))
+                    self.assertEqual(result["seqNo"], 0 if new_request else 3)

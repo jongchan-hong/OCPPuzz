@@ -472,9 +472,10 @@ class PayloadGenerator(object):
                     if is_active == False:
                         raise UncreatableValueException("unknown constraint in generate_integer_value")
 
-        if (property_value_generate_config.property_key == "seqNo" and self.message_name == "TransactionEventRequest"
-                and not config.is_determine_property):
-            config.restrict_values([self.context.next_transaction_sequence()])
+        if property_value_generate_config.property_key == "seqNo" and not config.is_determine_property:
+            sequence = self.context.next_sequence(self.message_name)
+            if sequence is not None:
+                config.restrict_values([sequence])
         if self.context.required_reservation_id_constraint and property_value_generate_config.property_key == "reservationId":
             config.required = True
         if config.stand_by_raise_exception:

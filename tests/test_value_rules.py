@@ -248,6 +248,21 @@ class ContextTests(ValueTestCase):
 
 
 class NumericRuleTests(ValueTestCase):
+    def test_report_sequence_default_preserves_the_selected_inversion(self):
+        for name in PayloadContext.REPORT_REQUESTS:
+            self.generator.message_name = name
+            collected = self.dataset.get_rule_list(name, "seqNo")
+            rules = collected + self.dataset.get_rule_list("PrimitiveDatatypes", "integer")
+            for ordered in (rules, rules[::-1]):
+                with self.subTest(action=name):
+                    lower, = [r for r in collected if r.constraint.operator == "ge"]
+                    required, = [r for r in collected if r.constraint.attribute == "required"]
+                    self.assertEqual(self.value(ordered, key="seqNo", kind="integer"), 0)
+                    reversed_bound = self.value(ordered, lower, key="seqNo", kind="integer")
+                    self.assertTrue(-(2**31) <= reversed_bound < 0)
+                    self.assertEqual(self.value(ordered, required, key="seqNo", kind="integer"),
+                                     PayloadGenerator.EMPTY_VALUE)
+
     def test_all_dataset_integer_ranges_and_their_complements(self):
         primitive = self.dataset.get_rule_list("PrimitiveDatatypes", "integer")
         for key, rules in self.dataset.descriptive_rules.items():

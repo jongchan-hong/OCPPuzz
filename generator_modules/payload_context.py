@@ -4,6 +4,13 @@ from storage.entity.generate_message_entity import GenerateMessageEntity
 
 
 class PayloadContext:
+    REPORT_REQUESTS = {
+        "NotifyReportRequest": ("GetBaseReportRequest", "GetReportRequest"),
+        "NotifyMonitoringReportRequest": ("GetMonitoringReportRequest",),
+        "NotifyCustomerInformationRequest": ("CustomerInformationRequest",),
+        "NotifyEventRequest": (),
+    }
+
     def __init__(self, generate_message_entity_list:List[GenerateMessageEntity] = None):
         self.required_reservation_id_constraint = False
         self.required_id_token_constraint = False
@@ -134,6 +141,26 @@ class PayloadContext:
             return 0
         last = next(self._transaction_events(), {})
         return last.get("seqNo", -1) + 1
+
+    def next_sequence(self, action):
+        if action == "TransactionEventRequest":
+            return self.next_transaction_sequence()
+        sources = self.REPORT_REQUESTS.get(action)
+        if sources is None:
+            return None
+        request_id = self.get_provided_in_id(sources) if sources else None
+        for message in reversed(self.generate_message_entity_list):
+            if message.action in sources:
+                break
+            if message.action != action:
+                continue
+            previous = message.get_payload_dict() or {}
+            if previous.get("requestId") != request_id:
+                continue
+            if previous.get("tbc") is True:
+                return previous.get("seqNo", -1) + 1
+            break
+        return 0
 
     def is_stopped_by_request_stop_transaction_request(self):
         return self.get_stopped_by_message() == "RequestStopTransactionRequest"

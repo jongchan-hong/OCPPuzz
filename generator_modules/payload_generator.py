@@ -386,6 +386,7 @@ class PayloadGenerator(object):
 
     def generate_integer_value(self, property_value_generate_config:PropertyValueConfig):
         config = IntegerValueConfig()
+        config.required = property_value_generate_config.is_array_item
         for rule in property_value_generate_config.property_value["rules"]:
             is_active: bool = self.is_active_rule(rule, property_value_generate_config)
             if is_active == False:
@@ -510,7 +511,7 @@ class PayloadGenerator(object):
         return coefficient / (10 ** places)
 
     def generate_boolean_value(self, property_value_generate_config: PropertyValueConfig):
-        required = False
+        required = property_value_generate_config.is_array_item
         allowed = {True, False}
         for rule in property_value_generate_config.property_value["rules"]:
             active = self.is_active_rule(rule, property_value_generate_config)
@@ -542,6 +543,7 @@ class PayloadGenerator(object):
 
     def generate_number_value(self, property_value_generate_config:PropertyValueConfig):
         config = NumberValueConfig()
+        config.required = property_value_generate_config.is_array_item
         if property_value_generate_config.property_value["rules"]:
             for rule in property_value_generate_config.property_value["rules"]:
                 is_active: bool = self.is_active_rule(rule, property_value_generate_config)
@@ -786,6 +788,7 @@ class PayloadGenerator(object):
 
     def generate_string_value(self, property_value_generate_config:PropertyValueConfig):
         config = StringValueConfig(COMMON_UNICODE_PRINTABLES)
+        config.required = property_value_generate_config.is_array_item
 
         if property_value_generate_config.property_key == "measurand":
             if property_value_generate_config.force_measurand:
@@ -1263,13 +1266,10 @@ class PayloadGenerator(object):
                 force_measurand=measurand, force_not_in_measurand_set=excluded,
                 is_array_item=True,
             )
-            for _ in range(100):
-                value = self.property_value_generate(config)
-                if value != PayloadGenerator.EMPTY_VALUE:
-                    result.append(value)
-                    break
-            else:
+            value = self.property_value_generate(config)
+            if value == PayloadGenerator.EMPTY_VALUE:
                 raise UncreatableValueException(f"No item can be generated for {prop.property_key}")
+            result.append(value)
         return result
 
     def get_measurand_config_value_set(self, values):

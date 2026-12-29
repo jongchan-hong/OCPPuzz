@@ -326,6 +326,19 @@ class NumericRuleTests(ValueTestCase):
 
 
 class ArrayRuleTests(ValueTestCase):
+    def test_required_scalar_items_do_not_depend_on_optional_field_sampling(self):
+        choose = random.choice
+
+        def omit(values):
+            return True if values == [True, False] else choose(values)
+
+        for kind, expected in (("integer", int), ("string", str), ("number", float), ("boolean", bool)):
+            item = {"info": SimpleNamespace(type=kind), "rules": []}
+            with self.subTest(kind=kind), patch("random.choice", omit), patch("random.getrandbits", return_value=0):
+                result = self.value([Rule.create_min_items(2, [])], kind="array", item=item)
+                self.assertEqual(len(result), 2)
+                self.assertTrue(all(isinstance(value, expected) for value in result))
+
     def test_required_object_item_is_not_suppressed_by_optional_field_sampling(self):
         item = {"info": SimpleNamespace(type="object"), "rules": [], "properties": {}}
         with patch("random.choice", return_value=True):

@@ -326,6 +326,12 @@ class NumericRuleTests(ValueTestCase):
 
 
 class ArrayRuleTests(ValueTestCase):
+    def test_required_object_item_is_not_suppressed_by_optional_field_sampling(self):
+        item = {"info": SimpleNamespace(type="object"), "rules": [], "properties": {}}
+        with patch("random.choice", return_value=True):
+            result = self.value([Rule.create_min_items(1, [])], kind="array", key="eventData", item=item)
+        self.assertEqual(result, [{}])
+
     def test_bound_inversion_preserves_other_limits_and_items(self):
         minimum, maximum = Rule.create_min_items(2, []), Rule.create_max_items(3, [])
         item = {"info": SimpleNamespace(type="string"), "rules": [Rule.create_enum(["a", "b"], [])]}

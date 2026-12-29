@@ -1261,6 +1261,7 @@ class PayloadGenerator(object):
                 parent_key=prop.parent_key, property_key=prop.property_key, property_value=item,
                 parent_value=prop.parent_value, result=prop.result, used_property_key_set=prop.used_property_key_set,
                 force_measurand=measurand, force_not_in_measurand_set=excluded,
+                is_array_item=True,
             )
             for _ in range(100):
                 value = self.property_value_generate(config)
@@ -1283,7 +1284,8 @@ class PayloadGenerator(object):
         return result
 
     def generate_object_value(self, property_value_generate_config:PropertyValueConfig):
-        required = False
+        # Array cardinality already determined whether this item is needed.
+        required = property_value_generate_config.is_array_item
         remove = False
         fixed_fields = {}
         for rule in property_value_generate_config.property_value["rules"]:

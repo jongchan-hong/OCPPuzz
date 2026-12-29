@@ -9,6 +9,7 @@ class PropertyValueConfig:
         used_property_key_set=None,
         force_measurand=None,
         force_not_in_measurand_set=None,
+        is_array_item=False,
     ):
         self.parent_key = parent_key
         self.parent_value = parent_value
@@ -18,3 +19,4 @@ class PropertyValueConfig:
         self.used_property_key_set = used_property_key_set
         self.force_measurand = force_measurand
         self.force_not_in_measurand_set = force_not_in_measurand_set
+        self.is_array_item = is_array_item

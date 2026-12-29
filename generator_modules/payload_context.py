@@ -128,6 +128,13 @@ class PayloadContext:
     def last_transaction_event_type(self):
         return self._latest_payload("TransactionEventRequest").get("eventType")
 
+    def next_transaction_sequence(self):
+        """E01.FR.07. Only TransactionEventRequest advances this sequence."""
+        if self.event_type == "Started":
+            return 0
+        last = next(self._transaction_events(), {})
+        return last.get("seqNo", -1) + 1
+
     def is_stopped_by_request_stop_transaction_request(self):
         return self.get_stopped_by_message() == "RequestStopTransactionRequest"
 

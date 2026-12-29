@@ -16,6 +16,7 @@ from constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from dataset.scripts.scenario_result import ScenarioResult
 from generator_modules.generator import Generator
+from generator_modules.manual_rule import get_manual_rule_list
 from generator_modules.payload_context import PayloadContext
 from generator_modules.payload_generator import PayloadGenerator
 from parser_modules.json.json_schema import get_json_schemas
@@ -58,10 +59,12 @@ class CollectedScenarios(unittest.TestCase):
         collector = Generator.__new__(Generator)
         collector.message_name = name
         collector.json_schema = self.schemas[name]
-        collector.parser = SimpleNamespace(messages=[], data_types=[], standardized_units_of_measure_parser=Mock())
+        collector.parser = Mock(messages=[], data_types=[])
         collector.parser.standardized_units_of_measure_parser.get_name_list.return_value = ["Wh"]
+        collector.parser.standardized_components_parser.get_name_list.return_value = ["Connector", "EVSE"]
+        collector.parser.standardized_variables_parser.get_name_list.return_value = ["AvailabilityState", "Problem"]
         collector.rule_collection_flag = True
-        collector.manual_rule_list = []
+        collector.manual_rule_list = get_manual_rule_list(version201.version)
         collector.descriptive_rule_result = self.dataset
         rules = collector.collect_rules()
         with patch.object(PayloadGenerator, "get_determine_generate_rule_combination_value", return_value=None), \
@@ -121,3 +124,28 @@ class CollectedScenarios(unittest.TestCase):
         result = self.generate(self.step(75, "TransactionEventRequest", 1))
         self.assertEqual(result["transactionInfo"]["remoteStartId"], 0)
         self.assertEqual(result["triggerReason"], "RemoteStart")
+
+    def test_transaction_sequence_counts_events_only_and_resets_on_new_start(self):
+        self.source(133, "1.3.2.1. Sequence number generation", "increase the seqNo by 1")
+        self.source(140, "E01.FR.07", "Sequence Number Generation")
+        self.source(101, "RequestStopTransactionRequest", "trigger = RemoteStop")
+        # Collected C06 has status and authorization messages between transaction events.
+        for cycle in range(2):
+            numbers = []
+            for step in self.scenarios[27].scenario_list:
+                if step.message == "TransactionEventRequest":
+                    result = self.generate(step.model_copy(deep=True))
+                    numbers.append(result["seqNo"])
+                    self.context.generate_message_entity_list.append(message(step.message, **result))
+                else:
+                    self.context.generate_message_entity_list.append(message(step.message))
+            with self.subTest(cycle=cycle):
+                self.assertEqual(numbers, [0, 1, 2, 3])
+
+    def test_sequence_can_continue_an_existing_transaction(self):
+        self.context = PayloadContext([
+            message("TransactionEventRequest", eventType="Started", seqNo=36),
+            message("AuthorizeRequest"),
+        ])
+        result = self.generate(self.step(28, "TransactionEventRequest", 1))
+        self.assertEqual(result["seqNo"], 37)

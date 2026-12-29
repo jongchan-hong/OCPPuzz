@@ -1,0 +1,123 @@
+"""Trace collected examples through OCPP 2.0.1 Edition 3 Part 2 to serialized JSON."""
+
+from contextlib import redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import random
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock, patch
+
+from jsonschema import Draft6Validator
+import pymupdf
+
+from constants.version_config import version201
+from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
+from dataset.scripts.scenario_result import ScenarioResult
+from generator_modules.generator import Generator
+from generator_modules.payload_context import PayloadContext
+from generator_modules.payload_generator import PayloadGenerator
+from parser_modules.json.json_schema import get_json_schemas
+from scenario_collector_modules.scenario_set import ScenarioSet
+
+
+def message(action, **fields):
+    return SimpleNamespace(action=action, get_payload_dict=lambda: fields, payload=json.dumps(fields))
+
+
+class CollectedScenarios(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.root = Path(__file__).resolve().parents[1]
+        cls.pdf = pymupdf.open(cls.root / version201.document_path)
+        cls.addClassCleanup(cls.pdf.close)
+        cls.schemas = get_json_schemas(cls.root / version201.json_schema_folder_path)
+        cls.scenarios = ScenarioResult().load()
+        cls.dataset = DescriptiveRuleResult()
+
+    def setUp(self):
+        self.addCleanup(random.setstate, random.getstate())
+        random.seed(self.id())
+        self.context = PayloadContext()
+
+    def source(self, page, *anchors):
+        # PDF page numbers include the ten pages of front matter.
+        text = " ".join(self.pdf[page - 1].get_text().split())
+        for anchor in anchors:
+            self.assertIn(anchor, text, f"Check Edition 3 PDF page {page}")
+
+    def step(self, number, action, occurrence=0):
+        # One-based positions in the collected file, before set conversion.
+        steps = self.scenarios[number - 1].scenario_list
+        return [s for s in steps if s.message == action][occurrence].model_copy(deep=True)
+
+    def generate(self, step, *, optional=False):
+        ScenarioSet(json_schemas=self.schemas).is_valid_fix_values(step)
+        name = step.message
+        collector = Generator.__new__(Generator)
+        collector.message_name = name
+        collector.json_schema = self.schemas[name]
+        collector.parser = SimpleNamespace(messages=[], data_types=[], standardized_units_of_measure_parser=Mock())
+        collector.parser.standardized_units_of_measure_parser.get_name_list.return_value = ["Wh"]
+        collector.rule_collection_flag = True
+        collector.manual_rule_list = []
+        collector.descriptive_rule_result = self.dataset
+        rules = collector.collect_rules()
+        with patch.object(PayloadGenerator, "get_determine_generate_rule_combination_value", return_value=None), \
+                redirect_stdout(StringIO()), patch("random.getrandbits", return_value=int(optional)):
+            generator = PayloadGenerator(name, rules, None, step.get_fix_value_container(), collector.parser, Mock(), None)
+            result = json.loads(generator.create(self.context))
+        schema = json.loads((self.root / version201.get_schema_path(name)).read_text(encoding="utf-8"))
+        Draft6Validator(schema).validate(result)
+        return result
+
+    def test_remote_start_id_in_next_transaction_event(self):
+        # TransactionType.remoteStartId wasProvidedIn RequestStartTransactionRequest.
+        rule, = self.dataset.get_rule_list("TransactionType", "remoteStartId")
+        self.assertEqual(rule.constraint.attribute, "wasProvidedIn")
+        self.assertEqual(rule.constraint.values, ["RequestStartTransactionRequest"])
+        self.source(134, "transactionInfo.remoteStartId", "next TransactionEventRequest")
+        self.source(190, "F01.FR.25", "remoteStartId in the next TransactionEventRequest")
+        self.source(194, "F02.FR.01", "remoteStartId in the first TransactionEventRequest")
+        self.source(195, "F02.FR.21", "triggerReason: RemoteStart")
+        for number, page, occurrence, event in (
+            (75, 188, 1, "Updated"), (76, 192, 0, "Started"),
+            (108, 274, 0, "Started"), (109, 274, 0, "Started"),
+        ):
+            self.source(page, "remoteStartId = 123", f"eventType = {event}")
+            step = self.step(number, "TransactionEventRequest", occurrence)
+            for value in (0, 123):
+                with self.subTest(scenario=number, remoteStartId=value):
+                    self.context = PayloadContext([
+                        message("RequestStartTransactionRequest", remoteStartId=value),
+                        message("RequestStartTransactionResponse", status="Accepted"),
+                        message("StatusNotificationRequest", connectorStatus="Occupied"),
+                    ])
+                    result = self.generate(step.model_copy(deep=True))
+                    self.assertEqual(result["eventType"], event)
+                    self.assertEqual(result["transactionInfo"].get("remoteStartId"), value)
+                    self.assertEqual(result["triggerReason"], "RemoteStart")
+
+    def test_unrelated_start_cannot_reuse_remote_start_id(self):
+        for boundary in (message("TransactionEventRequest", eventType="Started",
+                                 transactionInfo={"remoteStartId": 123}),
+                         message("TransactionEventRequest", eventType="Ended"),
+                         message("RequestStartTransactionResponse", status="Rejected")):
+            with self.subTest(boundary=boundary.action):
+                self.context = PayloadContext([
+                    message("RequestStartTransactionRequest", remoteStartId=123), boundary,
+                ])
+                result = self.generate(self.step(24, "TransactionEventRequest"), optional=True)
+                self.assertNotIn("remoteStartId", result["transactionInfo"])
+
+    def test_later_request_for_an_existing_transaction_takes_precedence(self):
+        self.context = PayloadContext([
+            message("RequestStartTransactionRequest", remoteStartId=81),
+            message("TransactionEventRequest", eventType="Started"),
+            message("RequestStartTransactionRequest", remoteStartId=0),
+            message("RequestStartTransactionResponse", status="Accepted"),
+        ])
+        result = self.generate(self.step(75, "TransactionEventRequest", 1))
+        self.assertEqual(result["transactionInfo"]["remoteStartId"], 0)
+        self.assertEqual(result["triggerReason"], "RemoteStart")

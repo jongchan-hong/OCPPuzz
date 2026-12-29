@@ -123,11 +123,19 @@ class PayloadGenerator(object):
         return result
 
 
+    def _transaction_inputs(self):
+        fields = self.context.take_transaction_overrides()
+        trigger = self.rules["properties"].get("triggerReason")
+        # F02.FR.21. Resolve the trigger before applying dependent rules.
+        if trigger and self.context.pending_remote_start_id() is not None and not self.has_determine_value(trigger):
+            fields.setdefault("triggerReason", "RemoteStart")
+        return fields
+
     def create(self, context: PayloadContext = None):
         self.determine_hit = False
         self.context = context if context is not None else PayloadContext()
         transaction = self.message_name == "TransactionEventRequest"
-        fixed = self.context.take_transaction_overrides() if transaction else {}
+        fixed = self._transaction_inputs() if transaction else {}
         seed = self.make_seed(self.message_name, self.rules, force_property_set=fixed)
         if transaction:
             # A rule may also have requested an override while building the payload.
@@ -394,6 +402,8 @@ class PayloadGenerator(object):
                             )
                         else:
                             config.restrict_values([provided_in_id])
+                            if property_value_generate_config.property_key == "remoteStartId":
+                                config.required = True
                     else:
                         request_id_log_entity = self.session.query(RequestIdLogEntity) \
                             .order_by(RequestIdLogEntity.id.desc()) \

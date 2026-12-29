@@ -98,8 +98,22 @@ class PayloadContext:
                 return message.action
         return None
 
+    def pending_remote_start_id(self):
+        """F01.FR.25 / F02.FR.01. Match the next event in this scenario."""
+        for message in reversed(self.generate_message_entity_list):
+            if message.action == "TransactionEventRequest":
+                break
+            if message.action == "RequestStartTransactionResponse":
+                if (message.get_payload_dict() or {}).get("status") == "Rejected":
+                    break
+            if message.action == "RequestStartTransactionRequest":
+                return (message.get_payload_dict() or {}).get("remoteStartId")
+        return None
+
     def get_provided_in_id(self, message_name):
         sources = {message_name} if isinstance(message_name, str) else set(message_name)
+        if sources == {"RequestStartTransactionRequest"}:
+            return self.pending_remote_start_id()
         # The descriptive text abbreviates GetMonitoringReportRequest.
         if "GetMonitoringRequest" in sources:
             sources.add("GetMonitoringReportRequest")

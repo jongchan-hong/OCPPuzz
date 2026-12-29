@@ -94,11 +94,9 @@ class ScenarioSet(set):
 
         valid_fix_values = []
 
-        for fix_value in scenario.fix_value_list:
-            name_arr = fix_value.name.split(".")
-            field_name = name_arr[-1]
-            parent_field_name = None if len(name_arr) == 1 else name_arr[-2]
-            data =  json_schema.get_data(field_name = field_name, parent_field_name = parent_field_name)
+        for fix_value in scenario.fix_value_list or []:
+            parent, field = fix_value.field_path()
+            data = json_schema.get_data(field_name=field, parent_field_name=parent)
             if not data:
                 self.invalid_fix_name_cnt += 1
                 continue

@@ -26,7 +26,11 @@ class FixValueContainer:
     @staticmethod
     def from_dict(data_dict):
         container = FixValueContainer()
-        for compound_key, value in data_dict.items():
-            parent_key, field_name = compound_key.split("::", 1)
-            container.set_value(parent_key, field_name, value)
+        for key, value in data_dict.items():
+            if "::" in key:
+                parent_key, field_name = key.split("::", 1)
+                container.set_value(parent_key, field_name, value)
+            else:
+                for field_name, field_value in value.items():
+                    container.set_value(key, field_name, field_value)
         return container

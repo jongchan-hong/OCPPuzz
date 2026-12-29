@@ -12,6 +12,13 @@ class FixValue(BaseModel):
     parent_name: Optional[str] = None
     name:str
     value:Optional[Any]= None
+
+    def field_path(self):
+        """Address a field by its immediate parent, as in FixValueContainer."""
+        parts = self.name.rsplit(".", 2)
+        parent = self.parent_name or (parts[-2] if len(parts) > 1 else None)
+        return parent, parts[-1]
+
     def __eq__(self, other):
         if self.name != other.name:
             return False
@@ -57,8 +64,9 @@ class ScenarioDTO(BaseModel):
 
     def get_fix_value_container(self):
         fix_value_container = FixValueContainer()
-        for fix_value in self.fix_value_list:
-            fix_value_container.set_value(fix_value.parent_name, fix_value.name, fix_value.value)
+        for fix_value in self.fix_value_list or []:
+            parent, field = fix_value.field_path()
+            fix_value_container.set_value(parent or self.message, field, fix_value.value)
         return fix_value_container
 
 

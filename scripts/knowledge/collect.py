@@ -2,23 +2,23 @@ from ocppuzz.storage.entities.llm_knowledge_collect_detail_entity import LLMKnow
 from ocppuzz.storage.entities.llm_knowledge_collect_entity import LLMKnowledgeCollectEntity
 from ocppuzz.storage.entities.llm_knowledge_collect_fail_entity import LLMKnowledgeCollectFailEntity
 from ocppuzz.storage.entities.llm_knowledge_collect_log_entity import LLMKnowledgeCollectLogEntity
-from llm_modules.instruction_configs.knowledge import KnowledgeInstructionConfig
-from parser_modules.parser import Parser
+from ocppuzz.llm.instructions.knowledge import KnowledgeInstructionConfig
+from ocppuzz.parsing.parser import Parser
 from ocppuzz.constants.fail_cause import get_fail_cause
 from ocppuzz.constants.version_config import version201, Config
 
 from typing import Optional
 from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
-from parser_modules.json.json_schema import get_json_schemas
+from ocppuzz.parsing.json_schema import get_json_schemas
 import traceback
 
 import json
-from llm_modules.clients.gpt import GPTClient
+from ocppuzz.llm.clients.gpt import GPTClient
 from dotenv import load_dotenv
 from ocppuzz.storage.entities.base_entity import Base, session
 from ocppuzz.storage.db_engine import engine
-from llm_modules.clients.base import LLMClient
-from llm_modules.clients.ollama import OllamaClient
+from ocppuzz.llm.clients.base import LLMClient
+from ocppuzz.llm.clients.ollama import OllamaClient
 import os
 load_dotenv()
 API_KEY = os.environ.get('API_KEY')

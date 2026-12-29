@@ -7,9 +7,9 @@ import unittest
 from ocppuzz.constants.version_config import version201
 from dataset.scripts.scenario_result import ScenarioResult
 from ocppuzz.dto.scenario_collect_dto import FixValue, ScenarioDTO
-from generator_modules.fix_value_container import FixValueContainer
-from parser_modules.json.json_schema import get_json_schemas
-from scenario_collector_modules.scenario_set import ScenarioSet
+from ocppuzz.generation.fix_value_container import FixValueContainer
+from ocppuzz.parsing.json_schema import get_json_schemas
+from ocppuzz.collection.scenarios.scenario_set import ScenarioSet
 
 
 class ScenarioValueTests(unittest.TestCase):

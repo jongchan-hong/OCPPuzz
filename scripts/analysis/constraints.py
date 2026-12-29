@@ -1,6 +1,6 @@
-from parser_modules.json.json_schema import get_json_schemas, JsonSchema, PropertyType, \
+from ocppuzz.parsing.json_schema import get_json_schemas, JsonSchema, PropertyType, \
     get_description_and_properties_from_schemas
-from parser_modules.parser import Parser
+from ocppuzz.parsing.parser import Parser
 from ocppuzz.constants.version_config import version201
 from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity
 import re

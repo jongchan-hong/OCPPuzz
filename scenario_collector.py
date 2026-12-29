@@ -2,26 +2,26 @@ import traceback
 
 from util.collector_config import required_setting
 
-from parser_modules.json.json_schema import get_json_schemas, get_json_schema_text
+from ocppuzz.parsing.json_schema import get_json_schemas, get_json_schema_text
 from ocppuzz.constants.fail_cause import get_fail_cause
 from ocppuzz.constants.version_config import version201, Config
 from dataset.scripts.message_direction_result import MessageDirectionResult
 from ocppuzz.dto.constraint_collect_dto import AdditionalPageRequest
 from ocppuzz.dto.scenario_collect_dto import ScenarioCollectResult
 from ocppuzz.dto.scenario_page_dto import ScenarioPageDTO
-from parser_modules.parser import Parser
+from ocppuzz.parsing.parser import Parser
 from ocppuzz.storage.entities.base_entity import session, Base
 from ocppuzz.storage.entities.gpt_scenario_collect_log_entity import GPTScenarioCollectLogEntity
 from ocppuzz.storage.entities.scenario_collect_detail_entity import ScenarioCollectDetailEntity
 from ocppuzz.storage.entities.scenario_collect_entity import ScenarioCollectEntity
 from ocppuzz.storage.entities.scenario_collect_fail_entity import ScenarioCollectFailEntity
 
-from llm_modules.instruction_configs.scenario import ScenarioInstructionConfig
+from ocppuzz.llm.instructions.scenario import ScenarioInstructionConfig
 from ocppuzz.storage.db_engine import engine
 from typing import List, Optional
 from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
 import json
-from llm_modules.clients.gpt import GPTClient
+from ocppuzz.llm.clients.gpt import GPTClient
 from ocppuzz.storage.model_loader import ModelLoader
 from ocppuzz.storage.s3 import get_s3_config
 

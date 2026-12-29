@@ -1,8 +1,8 @@
 from ocppuzz.storage.entities.llm_knowledge_collect_entity import LLMKnowledgeCollectEntity
-from parser_modules.parser import Parser
+from ocppuzz.parsing.parser import Parser
 from ocppuzz.constants.version_config import version201, Config
 
-from parser_modules.json.json_schema import get_json_schemas
+from ocppuzz.parsing.json_schema import get_json_schemas
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 import numpy as np

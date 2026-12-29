@@ -13,7 +13,7 @@ class ScenarioResult:
         return [ScenarioCollectDTO(**item) for item in raw_data]
 
     def get_scenario_set(self, parser, json_schemas):
-        from scenario_collector_modules.scenario_set import ScenarioSet
+        from ocppuzz.collection.scenarios.scenario_set import ScenarioSet
 
         self.scenarios = self.load()
         scenario_set = ScenarioSet(parser=parser, json_schemas=json_schemas)

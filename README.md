@@ -79,7 +79,7 @@ Wait for MySQL to finish importing the bundled dataset. Follow the [target setup
 
 ### 3. Select the matching controller
 
-In [`get_project_event_controller_list()`](test_controller_modules/test_controller_manager.py), uncomment the entry in `project_list` that matches the running CSMS. All entries are disabled by default.
+In [`get_project_event_controller_list()`](ocppuzz/controllers/manager.py), uncomment the entry in `project_list` that matches the running CSMS. All entries are disabled by default.
 
 | Implementation | Controller | Upstream license |
 | --- | --- | --- |
@@ -114,14 +114,17 @@ The validator prints mismatch tables and writes Excel reports under `results/<ti
 | Path | Contents |
 | --- | --- |
 | [`open-source/`](open-source/) | Four bundled CSMS implementations, each with its own license |
-| [`documents/`](documents/), [`version_conf/`](version_conf/), [`parser_modules/`](parser_modules/) | OCPP specifications, schemas, version settings and parsers |
-| [`dataset/`](dataset/), [`scripts/export/`](scripts/export/) | Collected JSON, MySQL seed data, readers and exporters |
-| [`llm_modules/clients/`](llm_modules/clients/), [`llm_modules/instruction_configs/`](llm_modules/instruction_configs/) | GPT and Ollama clients and prompt configurations |
-| [`rule_collector_modules/`](rule_collector_modules/), [`scenario_collector_modules/`](scenario_collector_modules/) | Rule and scenario collection |
-| [`generator_modules/`](generator_modules/), [`test_controller_modules/`](test_controller_modules/) | Message generation and local controllers |
-| [`command/`](command/), [`kafka_modules/`](kafka_modules/) | Kafka commands and listener |
-| [`ocppuzz/storage/`](ocppuzz/storage/), [`ocppuzz/dto/`](ocppuzz/dto/), [`ocppuzz/constants/`](ocppuzz/constants/) | Database models, data transfer objects and shared constants |
-| [`scripts/`](scripts/), [`validator_modules/`](validator_modules/), [`validator.py`](validator.py) | Analysis, maintenance, validation statistics and Excel reports |
+| [`documents/`](documents/), [`version_conf/`](version_conf/) | OCPP specifications, JSON schemas and parser settings |
+| [`dataset/`](dataset/) | Collected JSON, readers, offline preview and MySQL seed data |
+| [`ocppuzz/parsing/`](ocppuzz/parsing/) | Specification, appendices and JSON schema parsers |
+| [`ocppuzz/collection/`](ocppuzz/collection/), [`ocppuzz/llm/`](ocppuzz/llm/) | Rule and scenario collection, model clients and prompts |
+| [`ocppuzz/generation/`](ocppuzz/generation/) | Payload generation, constraints, formats and value configuration |
+| [`ocppuzz/controllers/`](ocppuzz/controllers/), [`ocppuzz/messaging/`](ocppuzz/messaging/), [`command/`](command/) | Project controllers, Kafka listener and command entry points |
+| [`ocppuzz/storage/`](ocppuzz/storage/), [`ocppuzz/dto/`](ocppuzz/dto/) | Database models, data transfer objects and S3 access |
+| [`ocppuzz/constants/`](ocppuzz/constants/), [`ocppuzz/exceptions/`](ocppuzz/exceptions/), [`util/`](util/) | Shared definitions and utilities |
+| [`ocppuzz/validation/`](ocppuzz/validation/), [`validator.py`](validator.py) | Validation statistics and Excel reports |
+| [`scripts/`](scripts/README.md) | Data exports, migrations, analysis and maintenance jobs |
+| [`tests/`](tests/) | Offline regression tests |
 
 ## Data structure
 

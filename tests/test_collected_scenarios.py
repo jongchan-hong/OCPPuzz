@@ -16,12 +16,12 @@ from ocppuzz.constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from dataset.scripts.scenario_result import ScenarioResult
 from ocppuzz.dto.scenario_collect_dto import FixValue
-from generator_modules.generator import Generator
-from generator_modules.manual_rule import get_manual_rule_list
-from generator_modules.payload_context import PayloadContext
-from generator_modules.payload_generator import PayloadGenerator
-from parser_modules.json.json_schema import get_json_schemas
-from scenario_collector_modules.scenario_set import ScenarioSet
+from ocppuzz.generation.generator import Generator
+from ocppuzz.generation.manual_rule import get_manual_rule_list
+from ocppuzz.generation.payload_context import PayloadContext
+from ocppuzz.generation.payload_generator import PayloadGenerator
+from ocppuzz.parsing.json_schema import get_json_schemas
+from ocppuzz.collection.scenarios.scenario_set import ScenarioSet
 
 
 def message(action, **fields):

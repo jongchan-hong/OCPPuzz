@@ -1,7 +1,7 @@
 from util.collector_config import required_setting
 
-from parser_modules.parser import Parser
-from parser_modules.json.json_schema import get_json_schemas, get_description_and_properties_from_schemas
+from ocppuzz.parsing.parser import Parser
+from ocppuzz.parsing.json_schema import get_json_schemas, get_description_and_properties_from_schemas
 
 from ocppuzz.constants.fail_cause import get_fail_cause
 from ocppuzz.constants.version_config import version201, Config
@@ -11,13 +11,13 @@ from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetai
 from ocppuzz.storage.entities.rule_collect_entity import RuleCollectEntity
 from ocppuzz.storage.entities.rule_collect_fail_entity import RuleCollectFailEntity
 from ocppuzz.storage.entities.gpt_rule_collect_log_entity import GPTRuleCollectLogEntity
-from llm_modules.instruction_configs.constraint import ConstraintInstructionConfig
+from ocppuzz.llm.instructions.constraint import ConstraintInstructionConfig
 from ocppuzz.storage.db_engine import engine
 from typing import List, Optional
 from ocppuzz.dto.gpt_retry_dto import GPTRetryDTO
 import json
 import logging
-from llm_modules.clients.gpt import GPTClient
+from ocppuzz.llm.clients.gpt import GPTClient
 import queue
 import time
 import re

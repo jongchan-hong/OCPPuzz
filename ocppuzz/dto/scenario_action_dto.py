@@ -1,5 +1,5 @@
-from scenario_collector_modules.scenario_action_type import ScenarioActionType
-from generator_modules.generator import Generator
+from ocppuzz.collection.scenarios.scenario_action_type import ScenarioActionType
+from ocppuzz.generation.generator import Generator
 
 
 class ScenarioActionDTO:

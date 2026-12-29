@@ -12,11 +12,11 @@ from unittest.mock import Mock, patch
 from ocppuzz.constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
-from generator_modules.fix_value_container import FixValueContainer
-from generator_modules.generator import Generator
-from generator_modules.payload_context import PayloadContext
-from generator_modules.payload_generator import PayloadGenerator
-from parser_modules.json.json_schema import JsonSchema
+from ocppuzz.generation.fix_value_container import FixValueContainer
+from ocppuzz.generation.generator import Generator
+from ocppuzz.generation.payload_context import PayloadContext
+from ocppuzz.generation.payload_generator import PayloadGenerator
+from ocppuzz.parsing.json_schema import JsonSchema
 
 
 def record(action, **data):

@@ -1,11 +1,11 @@
-from parser_modules.json.json_schema import get_json_schemas
+from ocppuzz.parsing.json_schema import get_json_schemas
 from ocppuzz.constants.version_config import version201
-from parser_modules.parser import Parser
+from ocppuzz.parsing.parser import Parser
 from ocppuzz.storage.entities.scenario_collect_detail_entity import ScenarioCollectDetailEntity
 from ocppuzz.storage.model_loader import ModelLoader
 from dataset.paths import SCENARIOS
 from ocppuzz.storage.entities.base_entity import session
-from scenario_collector_modules.scenario_set import ScenarioSet
+from ocppuzz.collection.scenarios.scenario_set import ScenarioSet
 
 
 def main():

@@ -6,10 +6,10 @@ from unittest.mock import patch
 
 from ocppuzz.constants.ocpp_version import OcppVersion
 from ocppuzz.dto.instruction_message_dto import InstructionMessageDTO
-from kafka_modules.command_message import KafkaCommandEnum, KafkaCommandMessage
-from llm_modules.clients.gpt import GPTClient
-from llm_modules.clients.ollama import OllamaClient
-from llm_modules.instruction_configs.base import InstructionConfig
+from ocppuzz.messaging.command_message import KafkaCommandEnum, KafkaCommandMessage
+from ocppuzz.llm.clients.gpt import GPTClient
+from ocppuzz.llm.clients.ollama import OllamaClient
+from ocppuzz.llm.instructions.base import InstructionConfig
 
 
 class CommandMessageTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class ClientTests(unittest.TestCase):
         self.messages = [{"role": "user", "content": "Hello"}]
         self.config.messages = [InstructionMessageDTO(**msg) for msg in self.messages]
 
-    @patch("llm_modules.clients.gpt.OpenAI")
+    @patch("ocppuzz.llm.clients.gpt.OpenAI")
     def test_gpt_request(self, openai):
         create = openai.return_value.chat.completions.create
         create.return_value.choices[0].message.content = "OK"
@@ -39,7 +39,7 @@ class ClientTests(unittest.TestCase):
             model="test-model", messages=self.messages, timeout=30, temperature=0.25
         )
 
-    @patch("llm_modules.clients.ollama.requests.post")
+    @patch("ocppuzz.llm.clients.ollama.requests.post")
     def test_ollama_request(self, post):
         post.return_value.json.return_value = {"message": {"role": "assistant", "content": "OK"}}
         self.assertEqual(OllamaClient().run(self.config), "OK")

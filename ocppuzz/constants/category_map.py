@@ -1,4 +1,4 @@
-from rule_collector_modules.constraint_definitions import ConstraintEnum
+from ocppuzz.collection.rules.constraint_definitions import ConstraintEnum
 
 CONSTRAINT_CATEGORY_MAP = {
     ConstraintEnum.TYPE_EQUAL: "DataType",

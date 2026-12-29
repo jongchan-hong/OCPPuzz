@@ -18,15 +18,15 @@ from langcodes import Language
 
 from ocppuzz.constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
-from generator_modules.fix_value_container import FixValueContainer
-from generator_modules.generator import Generator
-from generator_modules.manual_rule import get_manual_rule_list
-from generator_modules.payload_context import PayloadContext
-from generator_modules.payload_generator import PayloadGenerator
-from generator_modules.value_config.property import PropertyValueConfig
-from parser_modules.json.json_schema import JsonSchema
-from parser_modules.parser import Parser
-from rule_collector_modules.rule_set import RuleSet
+from ocppuzz.generation.fix_value_container import FixValueContainer
+from ocppuzz.generation.generator import Generator
+from ocppuzz.generation.manual_rule import get_manual_rule_list
+from ocppuzz.generation.payload_context import PayloadContext
+from ocppuzz.generation.payload_generator import PayloadGenerator
+from ocppuzz.generation.value_config.property import PropertyValueConfig
+from ocppuzz.parsing.json_schema import JsonSchema
+from ocppuzz.parsing.parser import Parser
+from ocppuzz.collection.rules.rule_set import RuleSet
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = ROOT / version201.json_schema_folder_path

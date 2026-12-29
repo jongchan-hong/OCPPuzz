@@ -7,10 +7,10 @@ import unittest
 from ocppuzz.constants.version_config import version201
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from ocppuzz.dto.constraint_collect_dto import Rule
-from generator_modules.generator import Generator
-from parser_modules.json.json_schema import JsonSchema
-from parser_modules.specification.field import Field
-from rule_collector_modules.rule_set import RuleSet
+from ocppuzz.generation.generator import Generator
+from ocppuzz.parsing.json_schema import JsonSchema
+from ocppuzz.parsing.specification.field import Field
+from ocppuzz.collection.rules.rule_set import RuleSet
 
 
 class RuleCollectionTests(unittest.TestCase):

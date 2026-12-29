@@ -6,8 +6,8 @@ from unittest.mock import Mock, patch
 from dataset.scripts.descriptive_rule_result import DescriptiveRuleResult
 from ocppuzz.dto.constraint_collect_dto import Constraint, Rule
 from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
-from generator_modules.payload_generator import PayloadGenerator
-from generator_modules.value_config.property import PropertyValueConfig
+from ocppuzz.generation.payload_generator import PayloadGenerator
+from ocppuzz.generation.value_config.property import PropertyValueConfig
 
 
 class TokenLengthTests(unittest.TestCase):

@@ -1,9 +1,9 @@
 from sqlalchemy import and_
-from parser_modules.json.json_schema import get_json_schemas
-from rule_collector_modules.rule_set import RuleSet
+from ocppuzz.parsing.json_schema import get_json_schemas
+from ocppuzz.collection.rules.rule_set import RuleSet
 from ocppuzz.constants.version_config import version201, Config
-from parser_modules.parser import Parser
-from rule_collector_modules.constraint_definitions import ConstraintDefinitions
+from ocppuzz.parsing.parser import Parser
+from ocppuzz.collection.rules.constraint_definitions import ConstraintDefinitions
 from dataset.scripts.message_direction_result import MessageDirectionResult
 from ocppuzz.storage.entities.base_entity import Base, session
 from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity

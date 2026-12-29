@@ -11,7 +11,7 @@ from jsonschema import Draft6Validator, FormatChecker
 
 from ocppuzz.constants.version_config import version201
 from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
-from generator_modules.payload_context import PayloadContext
+from ocppuzz.generation.payload_context import PayloadContext
 from ocppuzz.storage.entities.generate_message_entity import GenerateMessageEntity
 
 

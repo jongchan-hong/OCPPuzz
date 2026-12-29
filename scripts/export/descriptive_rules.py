@@ -2,8 +2,8 @@ import json
 
 from dataset.paths import DESCRIPTIVE_RULES
 from sqlalchemy import and_
-from generator_modules.generator import rule_serializer
-from rule_collector_modules.rule_set import RuleSet
+from ocppuzz.generation.generator import rule_serializer
+from ocppuzz.collection.rules.rule_set import RuleSet
 from ocppuzz.storage.entities.base_entity import Base, session
 from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity
 from ocppuzz.storage.db_engine import engine

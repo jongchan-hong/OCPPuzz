@@ -2,7 +2,7 @@ from kafka import KafkaProducer
 import json
 
 from ocppuzz.constants.ocpp_version import OcppVersion
-from kafka_modules.command_message import KafkaCommandMessage, KafkaCommandEnum
+from ocppuzz.messaging.command_message import KafkaCommandMessage, KafkaCommandEnum
 
 producer = KafkaProducer(
     bootstrap_servers='localhost:9092',

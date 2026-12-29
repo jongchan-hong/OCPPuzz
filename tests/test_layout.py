@@ -1,8 +1,10 @@
 """Ensure that relocated modules and their local imports resolve offline."""
 
 import ast
+from importlib import import_module
 from importlib.util import find_spec
 from pathlib import Path
+from pkgutil import walk_packages
 import unittest
 
 
@@ -10,6 +12,38 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class LayoutTests(unittest.TestCase):
+    def test_application_modules_import_without_running_external_jobs(self):
+        import ocppuzz
+
+        expected = {
+            "ocppuzz.collection.rules.rule_set", "ocppuzz.collection.scenarios.scenario_set",
+            "ocppuzz.parsing.json_schema", "ocppuzz.generation.payload_generator",
+            "ocppuzz.controllers.manager", "ocppuzz.controllers.projects.base",
+            "ocppuzz.llm.clients.gpt", "ocppuzz.messaging.command_message",
+            "ocppuzz.validation.report",
+        }
+        modules = {info.name for info in walk_packages(ocppuzz.__path__, "ocppuzz.")}
+        self.assertFalse(expected - modules, expected - modules)
+        for name in sorted(modules):
+            with self.subTest(module=name):
+                module = import_module(name)
+                self.assertTrue(Path(module.__file__).resolve().is_relative_to(ROOT / "ocppuzz"))
+
+    def test_local_imports_in_scripts_and_entry_points_resolve(self):
+        files = list(ROOT.glob("*.py"))
+        for directory in ("ocppuzz", "command", "dataset", "scripts", "util", "tests"):
+            files.extend((ROOT / directory).rglob("*.py"))
+        for path in files:
+            tree = ast.parse(path.read_bytes(), filename=str(path))
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.ImportFrom) or not node.module:
+                    continue
+                package = node.module.partition(".")[0]
+                where = f"{path.relative_to(ROOT)} line {node.lineno} imports {node.module}"
+                self.assertFalse(package.endswith("_modules"), where)
+                if package in ("ocppuzz", "dataset", "util", "command", "scripts"):
+                    self.assertIsNotNone(find_spec(node.module), where)
+
     def test_script_modules_are_available_without_running_jobs(self):
         jobs = {
             "analysis": ("constraints", "coverage_graph", "rules", "rule_increase_rate"),

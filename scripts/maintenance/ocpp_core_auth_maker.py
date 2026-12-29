@@ -3,7 +3,7 @@ from sqlalchemy import Table, select, insert
 from sqlalchemy import create_engine, MetaData
 from sqlalchemy.orm import sessionmaker
 
-from test_controller_modules.test_project_controller.ocpp_core_event_controller import OCPPCoreEventController
+from ocppuzz.controllers.projects.ocpp_core import OCPPCoreEventController
 
 
 class AuthMaker():

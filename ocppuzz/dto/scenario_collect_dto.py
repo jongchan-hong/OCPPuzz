@@ -4,7 +4,7 @@ from enum import Enum
 from typing import List, Optional, Any
 from pydantic import BaseModel
 
-from generator_modules.fix_value_container import FixValueContainer
+from ocppuzz.generation.fix_value_container import FixValueContainer
 from ocppuzz.dto.constraint_collect_dto import AdditionalPageRequest
 import string
 

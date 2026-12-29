@@ -6,10 +6,10 @@ from cryptography import x509
 from langcodes import Language
 
 from ocppuzz.exceptions.uncreatable_value_exception import UncreatableValueException
-from generator_modules.format.html import HTML
-from generator_modules.format.rfc_2986 import RFC2986
-from generator_modules.format.rfc_3339 import RFC3339
-from generator_modules.format.rfc_5646 import RFC5646
+from ocppuzz.generation.formats.html import HTML
+from ocppuzz.generation.formats.rfc_2986 import RFC2986
+from ocppuzz.generation.formats.rfc_3339 import RFC3339
+from ocppuzz.generation.formats.rfc_5646 import RFC5646
 
 
 class FormatTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class FormatTests(unittest.TestCase):
 
     def test_timestamp_offset_preserves_the_instant(self):
         now = datetime(2025, 3, 1, 1, 2, 3, 456000, tzinfo=timezone.utc)
-        with patch("generator_modules.format.rfc_3339.datetime") as clock, \
+        with patch("ocppuzz.generation.formats.rfc_3339.datetime") as clock, \
                 patch("random.choice", return_value=False), patch("random.randrange", return_value=0), \
                 patch("random.randint", side_effect=[0, -15]):
             clock.now.return_value = now

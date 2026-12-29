@@ -1,7 +1,7 @@
 from sqlalchemy import and_
 
-from parser_modules.parser import Parser
-from rule_collector_modules.rule_set import RuleSet
+from ocppuzz.parsing.parser import Parser
+from ocppuzz.collection.rules.rule_set import RuleSet
 from ocppuzz.constants.version_config import version201
 from ocppuzz.storage.entities.base_entity import Base, session
 from ocppuzz.storage.entities.rule_collect_detail_entity import RuleCollectDetailEntity

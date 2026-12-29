@@ -6,9 +6,9 @@ import json
 from ocppuzz.constants.category_map import CONSTRAINT_CATEGORY_MAP
 from ocppuzz.constants.error_code import ErrorCode
 from dataset.scripts.message_direction_result import MessageDirectionResult
-from rule_collector_modules.constraint_definitions import ConstraintDefinitions
-from validator_modules.report import write_reports
-from validator_modules.statistics import AnalysisResult, ProjectStats
+from ocppuzz.collection.rules.constraint_definitions import ConstraintDefinitions
+from ocppuzz.validation.report import write_reports
+from ocppuzz.validation.statistics import AnalysisResult, ProjectStats
 
 
 @dataclass

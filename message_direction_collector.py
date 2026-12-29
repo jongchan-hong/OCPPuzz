@@ -12,11 +12,11 @@ from ocppuzz.storage.entities.message_direction_fail_entity import MessageDirect
 from ocppuzz.exceptions.gpt_impossible_exception import GPTImpossibleException
 from ocppuzz.exceptions.more_information_required_exception import MoreInformationRequiredException
 from ocppuzz.exceptions.not_supported_reference_message_exception import NotSupportedReferenceMessageException
-from llm_modules.instruction_configs.message_direction import MessageDirectionInstructionConfig
-from llm_modules.clients.gpt import GPTClient
-from parser_modules.parser import Parser
+from ocppuzz.llm.instructions.message_direction import MessageDirectionInstructionConfig
+from ocppuzz.llm.clients.gpt import GPTClient
+from ocppuzz.parsing.parser import Parser
 from ocppuzz.constants.version_config import Config, version201
-from parser_modules.specification.message import Message
+from ocppuzz.parsing.specification.message import Message
 from typing import List, Optional
 import json
 import logging
